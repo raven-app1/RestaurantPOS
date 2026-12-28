@@ -1,0 +1,17 @@
+{
+  "name": "RestroPOS",
+  "short_name": "RestroPOS",
+  "description": "Responsive restaurant POS, floor plan, kitchen display, and inventory system.",
+  "start_url": "/pos",
+  "display": "standalone",
+  "background_color": "#F8FAFC",
+  "theme_color": "#111C33",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

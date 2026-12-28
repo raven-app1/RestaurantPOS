@@ -1,0 +1,39 @@
+{
+  "name": "restropos",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.18.0"
+  },
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "db:probe": "node --env-file-if-exists=.env.local scripts/probe-atlas.ts",
+    "db:migrate": "node --env-file-if-exists=.env.local scripts/migrate-indexes.ts",
+    "db:seed": "node --env-file-if-exists=.env.local scripts/seed.ts",
+    "test": "node --test tests/money.test.ts tests/status.test.ts",
+    "test:integration": "node --env-file-if-exists=.env.local --test tests/orders.integration.test.ts"
+  },
+  "dependencies": {
+    "lucide-react": "latest",
+    "mongodb": "latest",
+    "next": "latest",
+    "react": "latest",
+    "react-dom": "latest",
+    "zod": "latest"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "latest",
+    "@types/node": "latest",
+    "@types/react": "latest",
+    "@types/react-dom": "latest",
+    "eslint": "latest",
+    "eslint-config-next": "latest",
+    "tailwindcss": "latest",
+    "typescript": "latest"
+  }
+}

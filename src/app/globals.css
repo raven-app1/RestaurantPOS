@@ -1,0 +1,77 @@
+@import "tailwindcss";
+
+@theme inline {
+  --color-navy: #111c33;
+  --color-canvas: #f8fafc;
+  --color-surface: #ffffff;
+  --color-border-subtle: #e5e7eb;
+  --color-neutral-btn: #f3f4f6;
+  --color-ink: #0f172a;
+  --color-muted: #64748b;
+  --color-primary: #2563eb;
+  --color-status-new: #3b82f6;
+  --color-status-preparing: #f59e0b;
+  --color-status-ready: #22c55e;
+  --color-status-served: #64748b;
+  --color-status-held: #f97316;
+  --color-status-danger: #ef4444;
+  --font-sans: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  background-color: #f8fafc;
+  color: #0f172a;
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+button,
+a,
+input,
+select,
+textarea {
+  touch-action: manipulation;
+}
+
+.receipt-print-only {
+  display: none;
+}
+
+@media print {
+  @page {
+    margin: 2mm;
+  }
+
+  body * {
+    visibility: hidden;
+  }
+
+  .receipt-print-only,
+  .receipt-print-only * {
+    visibility: visible;
+  }
+
+  .receipt-print-only {
+    display: block !important;
+    position: absolute;
+    inset: 0 auto auto 0;
+    background: #ffffff !important;
+    color: #000000 !important;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 11px;
+    line-height: 1.35;
+    padding: 4mm;
+  }
+
+  .receipt-print-only.receipt-58mm {
+    width: 58mm;
+  }
+
+  .receipt-print-only.receipt-80mm {
+    width: 80mm;
+  }
+}
