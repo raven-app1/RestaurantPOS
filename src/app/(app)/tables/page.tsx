@@ -2,9 +2,10 @@
 
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
-import { Plus, RefreshCw } from "lucide-react";
+import { Armchair, Banknote, Plus, RefreshCw, Users } from "lucide-react";
 import { FloorPlan, type FloorTableView } from "@/components/FloorPlan.tsx";
 import { useAppContext } from "@/components/Shell.tsx";
+import { KitchenPill, PageHead, PayPill } from "@/components/ui.tsx";
 import { formatMoney } from "@/lib/money.ts";
 
 interface FloorView {
@@ -78,70 +79,64 @@ export default function TablesPage() {
 
   return (
     <div className="mx-auto max-w-5xl space-y-5 p-4">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 className="text-xl font-bold text-[#0F172A]">Restaurant Floor Plan</h1>
-          <p className="text-xs text-[#64748B]">
-            Live table status derived from open orders
-          </p>
-        </div>
-
-        <div className="flex items-center gap-2">
-          {floors.length > 0 && (
-            <select
-              aria-label="Select floor"
-              value={selectedFloorId}
-              onChange={(e) => setSelectedFloorId(e.target.value)}
-              className="min-h-[44px] rounded-lg border border-[#E5E7EB] bg-[#FFFFFF] px-3 text-sm font-medium"
-            >
-              {floors.map((f) => (
-                <option key={f.id} value={f.id}>
-                  {f.name}
-                </option>
-              ))}
-            </select>
-          )}
+      <PageHead emoji="🪑" title="Floor plan" hint="Tap a table 👇">
+        {floors.length > 0 && (
+          <select
+            aria-label="Select floor"
+            value={selectedFloorId}
+            onChange={(e) => setSelectedFloorId(e.target.value)}
+            className="sticker-btn min-h-[48px] rounded-full bg-[#FFFFFF] px-3 text-sm font-extrabold"
+          >
+            {floors.map((f) => (
+              <option key={f.id} value={f.id}>
+                🏢 {f.name}
+              </option>
+            ))}
+          </select>
+        )}
+        <button
+          type="button"
+          aria-label="Refresh floor plan"
+          title="Refresh"
+          onClick={() => void loadTables()}
+          className="sticker-btn flex min-h-[48px] min-w-[48px] items-center justify-center rounded-full bg-[#FFFFFF] text-[#26221F]"
+        >
+          <RefreshCw className="h-5 w-5" />
+        </button>
+        {hasCap("settings:write") && (
           <button
             type="button"
-            aria-label="Refresh floor plan"
-            onClick={() => void loadTables()}
-            className="flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg border border-[#E5E7EB] bg-[#FFFFFF]"
+            onClick={() => setShowAdd((v) => !v)}
+            aria-pressed={showAdd}
+            className="sticker-btn flex min-h-[48px] items-center gap-1.5 rounded-full bg-[#E8501E] px-4 text-sm font-black text-[#FFFFFF]"
           >
-            <RefreshCw className="h-4 w-4" />
+            <Plus className="h-5 w-5" aria-hidden="true" />
+            Table
           </button>
-          {hasCap("settings:write") && (
-            <button
-              type="button"
-              onClick={() => setShowAdd((v) => !v)}
-              className="flex min-h-[44px] items-center gap-1.5 rounded-lg bg-[#2563EB] px-3 text-sm font-semibold text-[#FFFFFF]"
-            >
-              <Plus className="h-4 w-4" />
-              Add Table
-            </button>
-          )}
-        </div>
-      </div>
+        )}
+      </PageHead>
 
       {showAdd && (
         <form
           onSubmit={handleAddTable}
-          className="flex flex-wrap items-end gap-3 rounded-xl border border-[#E5E7EB] bg-[#FFFFFF] p-4"
+          className="sticker-card pop-in flex flex-wrap items-end gap-3 p-4"
         >
           <div>
-            <label htmlFor="table-code" className="mb-1 block text-xs text-[#64748B]">
-              Code (e.g., T9)
+            <label htmlFor="table-code" className="mb-1 flex items-center gap-1 text-xs font-black text-[#77675A]">
+              <Armchair className="h-3.5 w-3.5" aria-hidden="true" /> Code
             </label>
             <input
               id="table-code"
               required
               value={newCode}
               onChange={(e) => setNewCode(e.target.value)}
-              className="min-h-[44px] w-32 rounded-lg border border-[#E5E7EB] px-3 text-sm"
+              placeholder="T9"
+              className="min-h-[44px] w-32 rounded-full border-2 border-[#26221F] px-3 text-center text-base font-black uppercase"
             />
           </div>
           <div>
-            <label htmlFor="table-seats" className="mb-1 block text-xs text-[#64748B]">
-              Seats
+            <label htmlFor="table-seats" className="mb-1 flex items-center gap-1 text-xs font-black text-[#77675A]">
+              <Users className="h-3.5 w-3.5" aria-hidden="true" /> Seats
             </label>
             <input
               id="table-seats"
@@ -151,23 +146,24 @@ export default function TablesPage() {
               required
               value={newSeats}
               onChange={(e) => setNewSeats(e.target.value)}
-              className="min-h-[44px] w-24 rounded-lg border border-[#E5E7EB] px-3 text-sm"
+              className="min-h-[44px] w-24 rounded-full border-2 border-[#26221F] px-3 text-center text-base font-black"
             />
           </div>
           <button
             type="submit"
-            className="min-h-[44px] rounded-lg bg-[#22C55E] px-4 text-sm font-semibold text-[#FFFFFF]"
+            className="sticker-btn min-h-[48px] rounded-full bg-[#FFC531] px-5 text-sm font-black text-[#26221F]"
           >
-            Save
+            ✓ Save
           </button>
-          {error && <p className="text-xs text-[#991B1B]">{error}</p>}
+          {error && <p className="text-xs font-bold text-[#991B1B]">⚠️ {error}</p>}
         </form>
       )}
 
-      <div className="rounded-2xl border border-[#E5E7EB] bg-[#FFFFFF] p-5 shadow-sm">
+      <div className="sticker-card p-5">
         {loading ? (
-          <div className="py-10 text-center text-sm text-[#64748B]">
-            Loading tables...
+          <div className="py-10 text-center">
+            <span className="text-5xl" aria-hidden="true">🪑</span>
+            <p className="mt-2 text-sm font-black text-[#77675A]">Setting tables…</p>
           </div>
         ) : (
           <FloorPlan
@@ -179,57 +175,61 @@ export default function TablesPage() {
       </div>
 
       {selectedTable && (
-        <div className="rounded-2xl border border-[#E5E7EB] bg-[#FFFFFF] p-5 shadow-sm">
+        <div className="sticker-card pop-in p-5">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <div>
-              <h2 className="text-base font-bold text-[#0F172A]">
-                Table {selectedTable.code} ({selectedTable.seats} pax)
-              </h2>
-              <p className="text-xs capitalize text-[#64748B]">
-                Status: {selectedTable.status}
-              </p>
+            <div className="flex items-center gap-3">
+              <span className="sticker-badge flex h-12 w-12 -rotate-3 items-center justify-center bg-[#FFC531] text-xl font-black text-[#26221F]">
+                {selectedTable.code}
+              </span>
+              <div>
+                <h2 className="flex items-center gap-1.5 text-base font-black text-[#26221F]">
+                  <Users className="h-4 w-4 text-[#77675A]" aria-hidden="true" />
+                  {selectedTable.seats} seats
+                </h2>
+                <p className="text-xs font-bold capitalize text-[#77675A]">{selectedTable.status}</p>
+              </div>
             </div>
             {hasCap("orders:create") && (
               <Link
                 href={`/pos?tableId=${selectedTable.id}`}
-                className="inline-flex min-h-[44px] items-center rounded-lg bg-[#2563EB] px-4 text-sm font-semibold text-[#FFFFFF]"
+                className="sticker-btn inline-flex min-h-[48px] items-center gap-2 rounded-full bg-[#E8501E] px-4 text-sm font-black text-[#FFFFFF]"
               >
-                New Order on {selectedTable.code}
+                <Plus className="h-5 w-5" aria-hidden="true" />
+                New order 🧾
               </Link>
             )}
           </div>
 
           {selectedTable.activeOrders.length > 0 && (
-            <ul className="mt-4 divide-y divide-[#E5E7EB] border-t border-[#E5E7EB]">
+            <ul className="mt-4 space-y-2">
               {selectedTable.activeOrders.map((ord) => (
                 <li
                   key={ord.id}
-                  className="flex flex-wrap items-center justify-between gap-3 py-3 text-sm"
+                  className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border-2 border-[#26221F] bg-[#FFF6E9] px-3 py-2.5"
                 >
-                  <div>
-                    <span className="font-bold text-[#0F172A]">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="sticker-badge -rotate-2 bg-[#26221F] px-2 py-0.5 font-black text-[#FFC531]">
                       #{ord.orderNumber}
-                    </span>{" "}
-                    <span className="text-xs capitalize text-[#64748B]">
-                      {ord.kitchenStatus} • {ord.paymentStatus.replace("_", " ")}
                     </span>
+                    <KitchenPill status={ord.kitchenStatus as never} />
+                    <PayPill status={ord.paymentStatus as never} />
                   </div>
                   <div className="flex items-center gap-2">
-                    <span className="font-semibold text-[#0F172A]">
+                    <span className="sticker-badge bg-[#FFC531] px-2 py-0.5 text-sm font-black text-[#26221F]">
                       {formatMoney(ord.totalCents, settings.currency)}
                     </span>
                     <Link
                       href={`/pos?orderId=${ord.id}`}
-                      className="inline-flex min-h-[38px] items-center rounded-lg bg-[#F3F4F6] px-3 text-xs font-semibold text-[#0F172A]"
+                      className="sticker-btn inline-flex min-h-[40px] items-center gap-1 rounded-full bg-[#FFFFFF] px-3 text-xs font-extrabold text-[#26221F]"
                     >
-                      Add Items
+                      <Plus className="h-3.5 w-3.5" aria-hidden="true" /> Items
                     </Link>
                     {ord.paymentStatus !== "paid" && hasCap("payments:capture") && (
                       <Link
                         href={`/pos?orderId=${ord.id}&pay=1`}
-                        className="inline-flex min-h-[38px] items-center rounded-lg bg-[#22C55E] px-3 text-xs font-semibold text-[#FFFFFF]"
+                        className="sticker-btn inline-flex min-h-[40px] items-center gap-1 rounded-full bg-[#149A4C] px-3 text-xs font-black text-[#FFFFFF]"
                       >
-                        Pay
+                        <Banknote className="h-3.5 w-3.5" aria-hidden="true" /> Pay
                       </Link>
                     )}
                   </div>

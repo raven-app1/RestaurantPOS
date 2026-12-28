@@ -1,21 +1,25 @@
 import Link from "next/link";
+import { WifiOff } from "lucide-react";
 
 export default function OfflinePage() {
   return (
-    <main className="flex min-h-screen items-center justify-center bg-[#F8FAFC] p-6">
-      <div className="w-full max-w-sm rounded-2xl border border-[#E5E7EB] bg-[#FFFFFF] p-6 text-center shadow-sm">
-        <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-[#FEE2E2] text-sm font-bold text-[#991B1B]">
-          OFF
-        </div>
-        <h1 className="text-lg font-semibold text-[#0F172A]">You are offline</h1>
-        <p className="mt-2 text-sm text-[#64748B]">
-          Drafts and queued orders remain safe in local storage. Reconnect to load live data and process payments.
+    <main className="flex min-h-[100dvh] items-center justify-center p-6">
+      <div className="sticker-card pop-in w-full max-w-sm -rotate-1 p-6 text-center">
+        <span className="sticker-badge mx-auto flex h-20 w-20 rotate-3 items-center justify-center bg-[#FEE2E2] text-4xl" aria-hidden="true">
+          📴
+        </span>
+        <h1 className="mt-3 flex items-center justify-center gap-2 text-lg font-black text-[#26221F]">
+          <WifiOff className="h-5 w-5 text-[#EF4444]" aria-hidden="true" />
+          Wi-Fi took a nap
+        </h1>
+        <p className="mt-2 text-sm font-medium text-[#77675A]">
+          Your drafts &amp; queued orders are safe on this device 💾. Reconnect to sync &amp; take payments.
         </p>
         <Link
           href="/pos"
-          className="mt-5 inline-flex min-h-[44px] w-full items-center justify-center rounded-lg bg-[#2563EB] px-4 text-sm font-semibold text-[#FFFFFF]"
+          className="sticker-btn mt-5 inline-flex min-h-[52px] w-full items-center justify-center gap-2 rounded-full bg-[#FFC531] px-4 text-base font-black text-[#26221F]"
         >
-          Retry POS
+          ↻ Retry POS 🧾
         </Link>
       </div>
     </main>

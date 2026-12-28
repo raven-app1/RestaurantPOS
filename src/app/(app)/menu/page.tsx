@@ -1,8 +1,9 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { Plus } from "lucide-react";
+import { Check, Clock, ImageIcon, Plus, X } from "lucide-react";
 import { useAppContext } from "@/components/Shell.tsx";
+import { EmptyState, FoodSticker, PageHead, foodEmoji, tileTone } from "@/components/ui.tsx";
 import { formatMoney } from "@/lib/money.ts";
 
 interface CategoryView {
@@ -106,51 +107,51 @@ export default function MenuPage() {
   const catName = (id: string) =>
     categories.find((c) => c.id === id)?.name ?? "Uncategorized";
 
+  const inputCls =
+    "min-h-[48px] w-full rounded-full border-2 border-[#26221F] bg-[#FFFFFF] px-4 text-sm font-bold text-[#26221F]";
+
   return (
-    <div className="mx-auto max-w-5xl space-y-4 p-4">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 className="text-xl font-bold text-[#0F172A]">Menu Management</h1>
-          <p className="text-xs text-[#64748B]">
-            URL-only WebP/AVIF/SVG thumbnails (&lt;=400px); no base64 images stored in Atlas
-          </p>
-        </div>
+    <div className="mx-auto max-w-6xl space-y-4 p-4">
+      <PageHead emoji="🍽️" title="Menu" hint="Tap ✓ / 86'd to toggle">
         <button
           type="button"
           onClick={() => setShowCreate((v) => !v)}
-          className="flex min-h-[44px] items-center gap-1.5 rounded-lg bg-[#2563EB] px-4 text-sm font-semibold text-[#FFFFFF]"
+          aria-pressed={showCreate}
+          className="sticker-btn flex min-h-[48px] items-center gap-1.5 rounded-full bg-[#E8501E] px-4 text-sm font-black text-[#FFFFFF]"
         >
-          <Plus className="h-4 w-4" />
-          New Item
+          <Plus className="h-5 w-5" aria-hidden="true" />
+          Dish
         </button>
-      </div>
+      </PageHead>
 
       {error && (
-        <div role="alert" className="rounded-lg bg-[#FEE2E2] px-3 py-2 text-sm text-[#991B1B]">
-          {error}
+        <div role="alert" className="sticker-card flex items-center gap-2 bg-[#FEE2E2] px-3 py-2 text-sm font-bold text-[#991B1B]">
+          ⚠️ {error}
         </div>
       )}
 
       {showCreate && (
         <form
           onSubmit={handleCreate}
-          className="grid gap-3 rounded-2xl border border-[#E5E7EB] bg-[#FFFFFF] p-4 sm:grid-cols-2 lg:grid-cols-5"
+          className="sticker-card pop-in grid gap-3 p-4 sm:grid-cols-2 lg:grid-cols-5"
         >
           <input
             required
-            placeholder="Item name"
+            aria-label="Item name"
+            placeholder="🍔 Name…"
             value={name}
             onChange={(e) => setName(e.target.value)}
-            className="min-h-[44px] rounded-lg border border-[#E5E7EB] px-3 text-sm"
+            className={inputCls}
           />
           <select
+            aria-label="Category"
             value={categoryId}
             onChange={(e) => setCategoryId(e.target.value)}
-            className="min-h-[44px] rounded-lg border border-[#E5E7EB] px-3 text-sm"
+            className={inputCls}
           >
             {categories.map((c) => (
               <option key={c.id} value={c.id}>
-                {c.name}
+                {foodEmoji(c.name)} {c.name}
               </option>
             ))}
           </select>
@@ -159,81 +160,106 @@ export default function MenuPage() {
             step="0.01"
             min="0"
             required
-            placeholder="Price"
+            aria-label="Price"
+            placeholder="💰 Price"
             value={price}
             onChange={(e) => setPrice(e.target.value)}
-            className="min-h-[44px] rounded-lg border border-[#E5E7EB] px-3 text-sm"
+            className={inputCls}
           />
           <input
             type="number"
             min="1"
             max="240"
             required
-            placeholder="Prep min"
+            aria-label="Prep minutes"
+            placeholder="⏱️ Prep min"
             value={prepMinutes}
             onChange={(e) => setPrepMinutes(e.target.value)}
-            className="min-h-[44px] rounded-lg border border-[#E5E7EB] px-3 text-sm"
+            className={inputCls}
           />
-          <input
-            type="text"
-            placeholder="Image URL (optional)"
-            value={imageUrl}
-            onChange={(e) => setImageUrl(e.target.value)}
-            className="min-h-[44px] rounded-lg border border-[#E5E7EB] px-3 text-sm lg:col-span-4"
-          />
+          <div className="relative lg:col-span-4">
+            <ImageIcon className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#77675A]" aria-hidden="true" />
+            <input
+              type="text"
+              aria-label="Image URL (optional)"
+              placeholder="🖼️ Image URL (optional)"
+              value={imageUrl}
+              onChange={(e) => setImageUrl(e.target.value)}
+              className={`${inputCls} pl-10`}
+            />
+          </div>
           <button
             type="submit"
-            className="min-h-[44px] rounded-lg bg-[#22C55E] px-4 text-sm font-semibold text-[#FFFFFF]"
+            className="sticker-btn flex min-h-[48px] items-center justify-center gap-1.5 rounded-full bg-[#FFC531] px-4 text-sm font-black text-[#26221F]"
           >
-            Save Item
+            <Check className="h-5 w-5" aria-hidden="true" />
+            Save dish
           </button>
         </form>
       )}
 
-      <div className="overflow-x-auto rounded-2xl border border-[#E5E7EB] bg-[#FFFFFF] shadow-sm">
-        <table className="w-full min-w-[540px] text-left text-sm">
-          <thead className="border-b border-[#E5E7EB] bg-[#F8FAFC] text-xs font-semibold uppercase text-[#64748B]">
-            <tr>
-              <th className="px-4 py-3">Item</th>
-              <th className="px-4 py-3">Category</th>
-              <th className="px-4 py-3">Price</th>
-              <th className="px-4 py-3">Prep</th>
-              <th className="px-4 py-3 text-right">Availability</th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-[#E5E7EB]">
-            {loading ? (
-              <tr>
-                <td colSpan={5} className="px-4 py-8 text-center text-[#64748B]">
-                  Loading menu...
-                </td>
-              </tr>
-            ) : (
-              items.map((item) => (
-                <tr key={item.id}>
-                  <td className="px-4 py-3 font-semibold text-[#0F172A]">{item.name}</td>
-                  <td className="px-4 py-3 text-[#64748B]">{catName(item.categoryId)}</td>
-                  <td className="px-4 py-3">{formatMoney(item.priceCents, settings.currency)}</td>
-                  <td className="px-4 py-3 text-[#64748B]">{item.prepMinutes}m</td>
-                  <td className="px-4 py-3 text-right">
-                    <button
-                      type="button"
-                      onClick={() => void toggleAvailable(item)}
-                      className={`min-h-[36px] rounded-full px-3 text-xs font-semibold ${
-                        item.isAvailable
-                          ? "bg-[#DCFCE7] text-[#166534]"
-                          : "bg-[#FEE2E2] text-[#991B1B]"
-                      }`}
-                    >
-                      {item.isAvailable ? "Available" : "86'd"}
-                    </button>
-                  </td>
-                </tr>
-              ))
-            )}
-          </tbody>
-        </table>
-      </div>
+      {loading ? (
+        <div className="sticker-card">
+          <EmptyState emoji="🍽️" title="Loading menu…" />
+        </div>
+      ) : items.length === 0 ? (
+        <div className="sticker-card">
+          <EmptyState emoji="🍽️" title="No dishes yet" hint="Tap ➕ Dish to add the first one" />
+        </div>
+      ) : (
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          {items.map((item) => (
+            <div
+              key={item.id}
+              className={`sticker-card pop-in flex items-center gap-3 p-3 ${item.isAvailable ? "" : "opacity-70 saturate-0"}`}
+            >
+              <span
+                className="sticker-badge flex h-16 w-16 shrink-0 -rotate-2 items-center justify-center overflow-hidden text-3xl"
+                style={{ backgroundColor: tileTone(item.name) }}
+                aria-hidden="true"
+              >
+                {item.imageUrl ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={item.imageUrl} alt="" className="h-full w-full object-cover" />
+                ) : (
+                  <FoodSticker name={item.name} className="text-3xl" />
+                )}
+              </span>
+              <div className="min-w-0 flex-1">
+                <div className="truncate text-sm font-extrabold text-[#26221F]">{item.name}</div>
+                <div className="mt-1 flex flex-wrap items-center gap-1.5">
+                  <span className="sticker-badge bg-[#FFEDCB] px-2 py-0.5 text-[11px] font-extrabold text-[#26221F]">
+                    {foodEmoji(catName(item.categoryId))} {catName(item.categoryId)}
+                  </span>
+                  <span className="sticker-badge flex items-center gap-0.5 bg-[#FFFFFF] px-2 py-0.5 text-[11px] font-extrabold text-[#26221F]">
+                    <Clock className="h-3 w-3" aria-hidden="true" /> {item.prepMinutes}m
+                  </span>
+                  <span className="sticker-badge bg-[#FFC531] px-2 py-0.5 text-sm font-black text-[#26221F]">
+                    {formatMoney(item.priceCents, settings.currency)}
+                  </span>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => void toggleAvailable(item)}
+                aria-pressed={item.isAvailable}
+                aria-label={`${item.name}: ${item.isAvailable ? "available, tap to 86" : "86'd, tap to make available"}`}
+                title={item.isAvailable ? "Available" : "86'd"}
+                className={`sticker-btn flex min-h-[48px] min-w-[52px] flex-col items-center justify-center gap-0.5 rounded-2xl px-2 text-[#FFFFFF] ${
+                  item.isAvailable ? "bg-[#149A4C]" : "bg-[#EF4444]"
+                }`}
+              >
+                {item.isAvailable ? (
+                  <Check className="h-5 w-5" aria-hidden="true" />
+                ) : (
+                  <X className="h-5 w-5" aria-hidden="true" />
+                )}
+                <span className="text-[9px] font-black">{item.isAvailable ? "ON" : "86'd"}</span>
+              </button>
+            </div>
+          ))}
+        </div>
+      )}
     </div>
   );
 }

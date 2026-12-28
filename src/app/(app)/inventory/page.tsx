@@ -1,7 +1,19 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import {
+  AlertTriangle,
+  Check,
+  Package,
+  PackagePlus,
+  Scale,
+  SlidersHorizontal,
+  Trash2,
+  TrendingDown,
+  TrendingUp,
+} from "lucide-react";
 import { useAppContext } from "@/components/Shell.tsx";
+import { EmptyState, PageHead, tileTone } from "@/components/ui.tsx";
 
 interface InventoryRow {
   id: string;
@@ -20,6 +32,23 @@ interface MovementRow {
   reason: string;
   createdAt: string;
 }
+
+const UNIT_EMOJI: Record<InventoryRow["unit"], string> = {
+  g: "⚖️",
+  ml: "🥛",
+  pcs: "🔢",
+};
+
+const REASONS: Array<{
+  value: "restock" | "waste" | "adjust";
+  label: string;
+  emoji: string;
+  icon: React.ComponentType<{ className?: string }>;
+}> = [
+  { value: "restock", label: "Restock", emoji: "📦", icon: PackagePlus },
+  { value: "waste", label: "Waste", emoji: "🗑️", icon: Trash2 },
+  { value: "adjust", label: "Adjust", emoji: "🔧", icon: SlidersHorizontal },
+];
 
 export default function InventoryPage() {
   const { inventoryRev, triggerSync } = useAppContext();
@@ -81,62 +110,83 @@ export default function InventoryPage() {
   const nameById = (id: string) =>
     items.find((i) => i.id === id)?.name ?? id.slice(-6);
 
+  const lowCount = items.filter((i) => i.isLowStock).length;
+
   return (
     <div className="mx-auto max-w-5xl space-y-5 p-4">
-      <div>
-        <h1 className="text-xl font-bold text-[#0F172A]">Inventory</h1>
-        <p className="text-xs text-[#64748B]">
-          Integer base units (g, ml, pcs); deducted atomically at order placement/fire
-        </p>
-      </div>
+      <PageHead
+        emoji="📦"
+        title="Stock"
+        hint={lowCount > 0 ? `🚨 ${lowCount} low!` : "✓ all stocked"}
+      >
+        <span className="sticker-badge flex items-center gap-1.5 bg-[#FFFFFF] px-3 py-2 text-sm font-black text-[#26221F]">
+          <Package className="h-4 w-4 text-[#E8501E]" aria-hidden="true" />
+          {items.length} items
+        </span>
+      </PageHead>
 
       {error && (
-        <div role="alert" className="rounded-lg bg-[#FEE2E2] px-3 py-2 text-sm text-[#991B1B]">
-          {error}
+        <div role="alert" className="sticker-card flex items-center gap-2 bg-[#FEE2E2] px-3 py-2 text-sm font-bold text-[#991B1B]">
+          ⚠️ {error}
         </div>
       )}
 
       <form
         onSubmit={handleAdjust}
-        className="flex flex-wrap items-end gap-3 rounded-2xl border border-[#E5E7EB] bg-[#FFFFFF] p-4 shadow-sm"
+        className="sticker-card flex flex-wrap items-end gap-3 p-4"
       >
         <div className="min-w-[180px] flex-1">
-          <label htmlFor="inv-item" className="mb-1 block text-xs text-[#64748B]">
-            Ingredient
+          <label htmlFor="inv-item" className="mb-1 flex items-center gap-1 text-xs font-black text-[#77675A]">
+            <Package className="h-3.5 w-3.5" aria-hidden="true" /> Ingredient
           </label>
           <select
             id="inv-item"
             value={adjustItemId}
             onChange={(e) => setAdjustItemId(e.target.value)}
-            className="min-h-[44px] w-full rounded-lg border border-[#E5E7EB] px-3 text-sm"
+            className="min-h-[48px] w-full rounded-full border-2 border-[#26221F] bg-[#FFFFFF] px-3 text-sm font-extrabold"
           >
             {items.map((item) => (
               <option key={item.id} value={item.id}>
-                {item.name} ({item.qty} {item.unit})
+                {item.name} · {item.qty} {item.unit}
               </option>
             ))}
           </select>
         </div>
+
         <div>
-          <label htmlFor="inv-reason" className="mb-1 block text-xs text-[#64748B]">
+          <span className="mb-1 block text-xs font-black text-[#77675A]" id="inv-reason-label">
             Reason
-          </label>
-          <select
-            id="inv-reason"
-            value={adjustReason}
-            onChange={(e) =>
-              setAdjustReason(e.target.value as "restock" | "waste" | "adjust")
-            }
-            className="min-h-[44px] rounded-lg border border-[#E5E7EB] px-3 text-sm"
-          >
-            <option value="restock">Restock</option>
-            <option value="waste">Waste</option>
-            <option value="adjust">Manual Adjust</option>
-          </select>
+          </span>
+          <div className="sticker-card flex rounded-full p-1" role="radiogroup" aria-labelledby="inv-reason-label">
+            {REASONS.map((r) => {
+              const Icon = r.icon;
+              const active = adjustReason === r.value;
+              return (
+                <button
+                  key={r.value}
+                  type="button"
+                  role="radio"
+                  aria-checked={active}
+                  aria-label={r.label}
+                  onClick={() => setAdjustReason(r.value)}
+                  className={`flex min-h-[40px] items-center gap-1 rounded-full border-2 px-2.5 text-xs font-extrabold ${
+                    active
+                      ? "-rotate-1 border-[#26221F] bg-[#FFC531] text-[#26221F] shadow-[2px_2px_0_#26221F]"
+                      : "border-transparent text-[#77675A]"
+                  }`}
+                >
+                  <span aria-hidden="true">{r.emoji}</span>
+                  <Icon className="h-4 w-4" aria-hidden="true" />
+                  <span className="hidden sm:inline">{r.label}</span>
+                </button>
+              );
+            })}
+          </div>
         </div>
+
         <div>
-          <label htmlFor="inv-delta" className="mb-1 block text-xs text-[#64748B]">
-            Qty Delta
+          <label htmlFor="inv-delta" className="mb-1 flex items-center gap-1 text-xs font-black text-[#77675A]">
+            <Scale className="h-3.5 w-3.5" aria-hidden="true" /> Qty
           </label>
           <input
             id="inv-delta"
@@ -144,81 +194,105 @@ export default function InventoryPage() {
             required
             value={adjustDelta}
             onChange={(e) => setAdjustDelta(e.target.value)}
-            className="min-h-[44px] w-28 rounded-lg border border-[#E5E7EB] px-3 text-sm"
+            className="min-h-[48px] w-28 rounded-full border-2 border-[#26221F] bg-[#FFFFFF] px-3 text-center text-base font-black"
           />
         </div>
         <button
           type="submit"
-          className="min-h-[44px] rounded-lg bg-[#2563EB] px-5 text-sm font-semibold text-[#FFFFFF]"
+          className="sticker-btn flex min-h-[48px] items-center gap-1.5 rounded-full bg-[#E8501E] px-5 text-sm font-black text-[#FFFFFF]"
         >
+          <Check className="h-5 w-5" aria-hidden="true" />
           Apply
         </button>
       </form>
 
-      <div className="overflow-x-auto rounded-2xl border border-[#E5E7EB] bg-[#FFFFFF] shadow-sm">
-        <table className="w-full min-w-[500px] text-left text-sm">
-          <thead className="border-b border-[#E5E7EB] bg-[#F8FAFC] text-xs font-semibold uppercase text-[#64748B]">
-            <tr>
-              <th className="px-4 py-3">Ingredient</th>
-              <th className="px-4 py-3">On Hand</th>
-              <th className="px-4 py-3">Low Threshold</th>
-              <th className="px-4 py-3">Status</th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-[#E5E7EB]">
-            {loading ? (
-              <tr>
-                <td colSpan={4} className="px-4 py-8 text-center text-[#64748B]">
-                  Loading stock...
-                </td>
-              </tr>
-            ) : (
-              items.map((item) => (
-                <tr key={item.id}>
-                  <td className="px-4 py-3 font-semibold text-[#0F172A]">{item.name}</td>
-                  <td className="px-4 py-3">
-                    {item.qty} {item.unit}
-                  </td>
-                  <td className="px-4 py-3 text-[#64748B]">
-                    {item.lowStockThreshold} {item.unit}
-                  </td>
-                  <td className="px-4 py-3">
-                    <span
-                      className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${
-                        item.isLowStock
-                          ? "bg-[#FEE2E2] text-[#991B1B]"
-                          : "bg-[#DCFCE7] text-[#166534]"
-                      }`}
-                    >
-                      {item.isLowStock ? "Low" : "OK"}
-                    </span>
-                  </td>
-                </tr>
-              ))
-            )}
-          </tbody>
-        </table>
-      </div>
+      {loading ? (
+        <div className="sticker-card">
+          <EmptyState emoji="📦" title="Counting stock…" />
+        </div>
+      ) : items.length === 0 ? (
+        <div className="sticker-card">
+          <EmptyState emoji="📭" title="No stock yet" hint="Ingredients will appear here" />
+        </div>
+      ) : (
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          {items.map((item) => (
+            <div
+              key={item.id}
+              className={`sticker-card pop-in p-4 ${item.isLowStock ? "rotate-1" : ""}`}
+              style={item.isLowStock ? { backgroundColor: "#FEE2E2" } : undefined}
+            >
+              <div className="flex items-start justify-between gap-2">
+                <span className="flex min-w-0 items-center gap-2">
+                  <span
+                    className="sticker-badge flex h-11 w-11 shrink-0 -rotate-3 items-center justify-center text-xl"
+                    style={{ backgroundColor: tileTone(item.name) }}
+                    aria-hidden="true"
+                  >
+                    {UNIT_EMOJI[item.unit]}
+                  </span>
+                  <span className="truncate text-sm font-extrabold text-[#26221F]">{item.name}</span>
+                </span>
+                {item.isLowStock ? (
+                  <span className="sticker-badge flex rotate-3 items-center gap-1 bg-[#EF4444] px-2 py-1 text-[11px] font-black text-[#FFFFFF]">
+                    <AlertTriangle className="h-3.5 w-3.5" aria-hidden="true" /> LOW 🚨
+                  </span>
+                ) : (
+                  <span className="sticker-badge flex items-center gap-1 bg-[#149A4C] px-2 py-1 text-[11px] font-black text-[#FFFFFF]">
+                    <Check className="h-3.5 w-3.5" aria-hidden="true" /> OK
+                  </span>
+                )}
+              </div>
+              <div className="mt-3 flex items-end justify-between">
+                <span className="text-3xl font-black leading-none text-[#26221F]">
+                  {item.qty}
+                  <span className="ml-1 text-base font-extrabold text-[#77675A]">{item.unit}</span>
+                </span>
+                <span className="text-xs font-bold text-[#77675A]">
+                  ⚠️ &lt; {item.lowStockThreshold} {item.unit}
+                </span>
+              </div>
+              <div className="mt-2 h-3 w-full overflow-hidden rounded-full border-2 border-[#26221F] bg-[#FFEDCB]" aria-hidden="true">
+                <div
+                  className="h-full rounded-full"
+                  style={{
+                    width: `${Math.max(4, Math.min(100, item.lowStockThreshold > 0 ? (item.qty / (item.lowStockThreshold * 3)) * 100 : 100))}%`,
+                    backgroundColor: item.isLowStock ? "#EF4444" : "#149A4C",
+                  }}
+                />
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
 
       {movements.length > 0 && (
-        <div className="rounded-2xl border border-[#E5E7EB] bg-[#FFFFFF] p-4 shadow-sm">
-          <h2 className="mb-3 text-sm font-bold text-[#0F172A]">Recent Movements</h2>
-          <ul className="divide-y divide-[#E5E7EB] text-xs">
+        <div className="sticker-card p-4">
+          <h2 className="mb-3 flex items-center gap-2 text-sm font-black text-[#26221F]">
+            <TrendingUp className="h-5 w-5 text-[#E8501E]" aria-hidden="true" />
+            Recent moves 🔄
+          </h2>
+          <ul className="space-y-2 text-xs">
             {movements.slice(0, 15).map((m) => (
-              <li key={m.id} className="flex justify-between py-2">
-                <span>
-                  <strong className="text-[#0F172A]">{nameById(m.inventoryItemId)}</strong>{" "}
-                  <span className="capitalize text-[#64748B]">({m.reason})</span>
+              <li
+                key={m.id}
+                className="flex items-center justify-between gap-3 rounded-2xl border-2 border-[#26221F] bg-[#FFF6E9] px-3 py-2"
+              >
+                <span className="flex items-center gap-2 font-bold text-[#26221F]">
+                  <span
+                    className={`sticker-badge flex h-7 w-7 items-center justify-center text-white ${
+                      m.delta < 0 ? "bg-[#EF4444]" : "bg-[#149A4C]"
+                    }`}
+                    aria-hidden="true"
+                  >
+                    {m.delta < 0 ? <TrendingDown className="h-4 w-4" /> : <TrendingUp className="h-4 w-4" />}
+                  </span>
+                  <span className="truncate">{nameById(m.inventoryItemId)}</span>
+                  <span className="sticker-badge bg-[#FFFFFF] px-1.5 py-0.5 text-[10px] font-black capitalize text-[#77675A]">
+                    {m.reason}
+                  </span>
                 </span>
-                <span
-                  className={
-                    m.delta < 0
-                      ? "font-semibold text-[#991B1B]"
-                      : m.delta > 0
-                        ? "font-semibold text-[#166534]"
-                        : "text-[#64748B]"
-                  }
-                >
+                <span className={`shrink-0 font-black ${m.delta < 0 ? "text-[#991B1B]" : "text-[#166534]"}`}>
                   {m.delta > 0 ? `+${m.delta}` : m.delta}
                 </span>
               </li>

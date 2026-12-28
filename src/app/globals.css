@@ -1,21 +1,24 @@
 @import "tailwindcss";
 
 @theme inline {
-  --color-navy: #111c33;
-  --color-canvas: #f8fafc;
+  --color-navy: #26221f;
+  --color-canvas: #fff6e9;
   --color-surface: #ffffff;
-  --color-border-subtle: #e5e7eb;
-  --color-neutral-btn: #f3f4f6;
-  --color-ink: #0f172a;
-  --color-muted: #64748b;
-  --color-primary: #2563eb;
+  --color-border-subtle: #ebd9be;
+  --color-neutral-btn: #ffedcb;
+  --color-ink: #26221f;
+  --color-muted: #77675a;
+  --color-primary: #e8501e;
+  --color-mustard: #ffc531;
+  --color-tomato: #e8501e;
+  --color-mint: #149a4c;
   --color-status-new: #3b82f6;
   --color-status-preparing: #f59e0b;
   --color-status-ready: #22c55e;
   --color-status-served: #64748b;
   --color-status-held: #f97316;
   --color-status-danger: #ef4444;
-  --font-sans: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-sans: ui-rounded, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
 }
 
 * {
@@ -23,8 +26,10 @@
 }
 
 body {
-  background-color: #f8fafc;
-  color: #0f172a;
+  background-color: #fff6e9;
+  background-image: radial-gradient(#efd9b8 1.3px, transparent 1.4px);
+  background-size: 24px 24px;
+  color: #26221f;
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
 }
@@ -35,6 +40,100 @@ input,
 select,
 textarea {
   touch-action: manipulation;
+}
+
+:focus-visible {
+  outline: 3px solid #ffc531;
+  outline-offset: 2px;
+}
+
+::selection {
+  background: #ffc531;
+  color: #26221f;
+}
+
+/* Playful sticker surfaces: thick ink border + hard offset shadow */
+.sticker-card {
+  background: #ffffff;
+  border: 2px solid #26221f;
+  border-radius: 20px;
+  box-shadow: 5px 5px 0 #26221f;
+}
+
+.sticker-btn {
+  border: 2px solid #26221f;
+  box-shadow: 3px 3px 0 #26221f;
+  transition: transform 0.08s ease, box-shadow 0.08s ease, background-color 0.12s ease;
+}
+
+.sticker-btn:hover {
+  transform: translate(-1px, -1px);
+  box-shadow: 4px 4px 0 #26221f;
+}
+
+.sticker-btn:active {
+  transform: translate(2px, 2px);
+  box-shadow: 1px 1px 0 #26221f;
+}
+
+.sticker-badge {
+  border: 2px solid #26221f;
+  border-radius: 999px;
+  box-shadow: 2px 2px 0 #26221f;
+}
+
+.sticker-tile {
+  border: 2px solid #26221f;
+  box-shadow: 4px 4px 0 #26221f;
+  transition: transform 0.1s ease, box-shadow 0.1s ease;
+}
+
+.sticker-tile:hover:not(:disabled) {
+  transform: rotate(-1deg) translateY(-2px);
+  box-shadow: 6px 6px 0 #26221f;
+}
+
+.sticker-tile:active:not(:disabled) {
+  transform: translate(2px, 2px);
+  box-shadow: 1px 1px 0 #26221f;
+}
+
+.wiggle-hover:hover {
+  animation: sticker-wiggle 0.35s ease-in-out;
+}
+
+@keyframes sticker-wiggle {
+  0% { transform: rotate(0deg); }
+  25% { transform: rotate(-3deg) scale(1.06); }
+  60% { transform: rotate(2deg) scale(1.06); }
+  100% { transform: rotate(0deg) scale(1.06); }
+}
+
+@keyframes pop-in {
+  from { opacity: 0; transform: scale(0.92) translateY(8px); }
+  to { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+.pop-in {
+  animation: pop-in 0.18s ease-out;
+}
+
+.no-scrollbar {
+  scrollbar-width: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sticker-btn,
+  .sticker-tile,
+  .wiggle-hover:hover,
+  .pop-in {
+    animation: none;
+    transition: none;
+  }
 }
 
 .receipt-print-only {

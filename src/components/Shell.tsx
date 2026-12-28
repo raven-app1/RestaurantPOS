@@ -12,8 +12,8 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
   BarChart3,
+  ChefHat,
   ClipboardList,
-  CookingPot,
   LayoutGrid,
   LogOut,
   Menu as MenuIcon,
@@ -22,8 +22,6 @@ import {
   Settings,
   ShoppingCart,
   UtensilsCrossed,
-  Wifi,
-  WifiOff,
   X,
 } from "lucide-react";
 import type { Capability } from "@/lib/auth.ts";
@@ -74,19 +72,20 @@ export function useAppContext(): SyncContextValue {
 interface NavItem {
   href: string;
   label: string;
+  short: string;
   icon: React.ComponentType<{ className?: string }>;
   cap?: Capability;
 }
 
 const NAV_ITEMS: NavItem[] = [
-  { href: "/pos", label: "POS", icon: ShoppingCart, cap: "orders:create" },
-  { href: "/orders", label: "Orders", icon: ClipboardList },
-  { href: "/tables", label: "Tables", icon: LayoutGrid },
-  { href: "/kds", label: "Kitchen", icon: CookingPot, cap: "kds:update" },
-  { href: "/menu", label: "Menu", icon: UtensilsCrossed, cap: "menu:write" },
-  { href: "/inventory", label: "Inventory", icon: Package, cap: "inventory:adjust" },
-  { href: "/reports", label: "Reports", icon: BarChart3, cap: "reports:read" },
-  { href: "/settings", label: "Settings", icon: Settings, cap: "settings:write" },
+  { href: "/pos", label: "POS", short: "POS", icon: ShoppingCart, cap: "orders:create" },
+  { href: "/orders", label: "Orders", short: "Orders", icon: ClipboardList },
+  { href: "/tables", label: "Tables", short: "Tables", icon: LayoutGrid },
+  { href: "/kds", label: "Kitchen", short: "Kitchen", icon: ChefHat, cap: "kds:update" },
+  { href: "/menu", label: "Menu", short: "Menu", icon: UtensilsCrossed, cap: "menu:write" },
+  { href: "/inventory", label: "Inventory", short: "Stock", icon: Package, cap: "inventory:adjust" },
+  { href: "/reports", label: "Reports", short: "Reports", icon: BarChart3, cap: "reports:read" },
+  { href: "/settings", label: "Settings", short: "Settings", icon: Settings, cap: "settings:write" },
 ];
 
 export function Shell({
@@ -276,6 +275,31 @@ export function Shell({
   const statusMeta = ONLINE_STATUS_STYLE[onlineState];
   const currentTitle =
     visibleNav.find((n) => pathname.startsWith(n.href))?.label ?? settings.name;
+  const initials = user.name
+    .split(/\s+/)
+    .map((w) => w[0])
+    .slice(0, 2)
+    .join("")
+    .toUpperCase();
+
+  const statusBadge = (
+    <span
+      className="sticker-badge inline-flex items-center gap-1.5 bg-[#FFFFFF] px-2 py-1 text-[11px] font-extrabold text-[#26221F]"
+      title={`${statusMeta.label}${outboxCount > 0 ? ` (${outboxCount} queued)` : ""}`}
+      aria-live="polite"
+    >
+      <span
+        className="inline-block h-2.5 w-2.5 rounded-full border border-[#26221F]"
+        style={{ backgroundColor: statusMeta.dotHex }}
+      />
+      {onlineState === "offline" ? "📴" : onlineState === "syncing" ? "🔄" : "🟢"}
+      {outboxCount > 0 && (
+        <span className="rounded-full bg-[#E8501E] px-1.5 text-[10px] font-black text-[#FFFFFF]">
+          {outboxCount}
+        </span>
+      )}
+    </span>
+  );
 
   return (
     <SyncContext.Provider
@@ -292,30 +316,16 @@ export function Shell({
         hasCap,
       }}
     >
-      <div className="flex min-h-screen flex-col md:flex-row">
-        {/* Desktop Sidebar */}
-        <aside className="hidden w-56 shrink-0 flex-col bg-[#111C33] text-[#FFFFFF] md:flex">
-          <div className="flex items-center gap-3 px-4 py-5">
+      <div className="flex min-h-[100dvh] flex-col md:flex-row">
+        {/* Desktop icon rail */}
+        <aside className="sticky top-0 hidden h-screen w-[92px] shrink-0 flex-col items-center bg-[#26221F] py-4 text-[#FFFFFF] md:flex">
+          <Link href="/pos" aria-label={settings.name} title={settings.name} className="wiggle-hover mb-1 block -rotate-3">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/icon.svg" alt="" width={36} height={36} className="rounded-lg" />
-            <div className="min-w-0">
-              <div className="truncate text-base font-bold leading-tight">
-                {settings.name}
-              </div>
-              <div className="mt-0.5 flex items-center gap-1.5 text-xs text-[#CBD5E1]">
-                <span
-                  className="inline-block h-2 w-2 rounded-full"
-                  style={{ backgroundColor: statusMeta.dotHex }}
-                />
-                <span>
-                  {statusMeta.label}
-                  {outboxCount > 0 ? ` (${outboxCount})` : ""}
-                </span>
-              </div>
-            </div>
-          </div>
+            <img src="/icon.svg" alt="" width={52} height={52} className="rounded-2xl" />
+          </Link>
+          <div className="mb-4 mt-2 scale-90">{statusBadge}</div>
 
-          <nav aria-label="Primary" className="flex-1 space-y-1 px-2 py-2">
+          <nav aria-label="Primary" className="flex flex-1 flex-col items-center gap-1.5 overflow-y-auto">
             {visibleNav.map((item) => {
               const Icon = item.icon;
               const active = pathname.startsWith(item.href);
@@ -323,89 +333,86 @@ export function Shell({
                 <Link
                   key={item.href}
                   href={item.href}
-                  className={`flex min-h-[44px] items-center gap-3 rounded-lg px-3 text-sm font-medium transition ${
+                  aria-label={item.label}
+                  aria-current={active ? "page" : undefined}
+                  title={item.label}
+                  className={`flex min-h-[56px] w-16 flex-col items-center justify-center gap-0.5 rounded-2xl border-2 transition ${
                     active
-                      ? "bg-[#2563EB] text-[#FFFFFF]"
-                      : "text-[#CBD5E1] hover:bg-[#FFFFFF]/10 hover:text-[#FFFFFF]"
+                      ? "-rotate-2 border-[#26221F] bg-[#FFC531] text-[#26221F] shadow-[3px_3px_0_#E8501E]"
+                      : "border-transparent text-[#E7DCCB] hover:bg-[#FFFFFF]/10 hover:text-[#FFFFFF]"
                   }`}
                 >
-                  <Icon className="h-4 w-4 shrink-0" />
-                  <span>{item.label}</span>
+                  <Icon className="h-5 w-5" />
+                  <span className="text-[9px] font-extrabold uppercase tracking-wide">{item.short}</span>
                 </Link>
               );
             })}
           </nav>
 
-          <div className="border-t border-[#FFFFFF]/10 p-3">
-            <div className="mb-2 flex items-center justify-between gap-2 px-1">
-              <div className="min-w-0">
-                <div className="truncate text-sm font-medium">{user.name}</div>
-                <div className="text-xs capitalize text-[#94A3B8]">{user.role}</div>
-              </div>
-              <button
-                type="button"
-                onClick={handleLogout}
-                aria-label="Sign out"
-                className="flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg text-[#CBD5E1] hover:bg-[#FFFFFF]/10 hover:text-[#FFFFFF]"
-              >
-                <LogOut className="h-4 w-4" />
-              </button>
-            </div>
+          <div className="mt-2 flex flex-col items-center gap-2">
+            <span
+              className="sticker-badge flex h-10 w-10 items-center justify-center bg-[#E8501E] text-sm font-black text-[#FFFFFF]"
+              title={`${user.name} (${user.role})`}
+            >
+              {initials}
+            </span>
+            <button
+              type="button"
+              onClick={handleLogout}
+              aria-label="Sign out"
+              title="Sign out"
+              className="flex min-h-[44px] min-w-[44px] items-center justify-center rounded-xl text-[#E7DCCB] hover:bg-[#FFFFFF]/10 hover:text-[#FFFFFF]"
+            >
+              <LogOut className="h-5 w-5" />
+            </button>
           </div>
         </aside>
 
-        {/* Mobile Header */}
-        <header className="flex h-14 items-center justify-between bg-[#111C33] px-3 text-[#FFFFFF] md:hidden">
-          <button
-            type="button"
-            aria-label="Open menu"
-            onClick={() => setDrawerOpen(true)}
-            className="flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg hover:bg-[#FFFFFF]/10"
-          >
-            <MenuIcon className="h-5 w-5" />
-          </button>
-          <span className="text-base font-semibold">{currentTitle}</span>
-          <div
-            className="flex min-h-[44px] items-center gap-1.5 px-2 text-xs"
-            aria-live="polite"
-            title={statusMeta.label}
-          >
-            {onlineState === "offline" ? (
-              <WifiOff className="h-4 w-4 text-[#EF4444]" />
-            ) : (
-              <Wifi className="h-4 w-4" style={{ color: statusMeta.dotHex }} />
-            )}
-            {outboxCount > 0 && (
-              <span className="rounded bg-[#F59E0B] px-1.5 py-0.5 font-semibold text-[#0F172A]">
-                {outboxCount}
-              </span>
-            )}
+        {/* Mobile header */}
+        <header className="sticky top-0 z-40 flex h-14 items-center justify-between border-b-[3px] border-[#26221F] bg-[#FFF6E9] px-3 md:hidden">
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              aria-label="Open menu"
+              onClick={() => setDrawerOpen(true)}
+              className="sticker-btn flex min-h-[44px] min-w-[44px] items-center justify-center rounded-xl bg-[#FFC531] text-[#26221F]"
+            >
+              <MenuIcon className="h-5 w-5" />
+            </button>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/icon.svg" alt="" width={34} height={34} className="hidden rounded-lg sm:block" />
+            <span className="text-base font-black text-[#26221F]">{currentTitle}</span>
           </div>
+          {statusBadge}
         </header>
 
-        {/* Mobile Drawer */}
+        {/* Mobile drawer */}
         {drawerOpen && (
           <div className="fixed inset-0 z-50 flex md:hidden">
             <div
-              className="fixed inset-0 bg-[#0F172A]/60"
+              className="fixed inset-0 bg-[#26221F]/60"
               onClick={() => setDrawerOpen(false)}
             />
             <nav
               aria-label="Mobile navigation"
-              className="relative z-10 flex w-64 flex-col bg-[#111C33] p-3 text-[#FFFFFF]"
+              className="pop-in relative z-10 flex w-72 flex-col bg-[#26221F] p-4 text-[#FFFFFF]"
             >
-              <div className="mb-3 flex items-center justify-between px-1">
-                <span className="text-base font-bold">{settings.name}</span>
+              <div className="mb-4 flex items-center justify-between">
+                <span className="flex items-center gap-2">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src="/icon.svg" alt="" width={36} height={36} className="-rotate-3 rounded-xl" />
+                  <span className="text-base font-black">{settings.name}</span>
+                </span>
                 <button
                   type="button"
                   aria-label="Close menu"
                   onClick={() => setDrawerOpen(false)}
-                  className="flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg hover:bg-[#FFFFFF]/10"
+                  className="flex min-h-[44px] min-w-[44px] items-center justify-center rounded-xl bg-[#FFFFFF]/10"
                 >
                   <X className="h-5 w-5" />
                 </button>
               </div>
-              <div className="flex-1 space-y-1">
+              <div className="flex-1 space-y-2 overflow-y-auto">
                 {visibleNav.map((item) => {
                   const Icon = item.icon;
                   const active = pathname.startsWith(item.href);
@@ -413,14 +420,15 @@ export function Shell({
                     <Link
                       key={item.href}
                       href={item.href}
+                      aria-current={active ? "page" : undefined}
                       onClick={() => setDrawerOpen(false)}
-                      className={`flex min-h-[44px] items-center gap-3 rounded-lg px-3 text-sm font-medium ${
+                      className={`flex min-h-[52px] items-center gap-3 rounded-2xl border-2 px-3 text-sm font-extrabold ${
                         active
-                          ? "bg-[#2563EB] text-[#FFFFFF]"
-                          : "text-[#CBD5E1] hover:bg-[#FFFFFF]/10"
+                          ? "border-[#26221F] bg-[#FFC531] text-[#26221F]"
+                          : "border-transparent text-[#E7DCCB] hover:bg-[#FFFFFF]/10"
                       }`}
                     >
-                      <Icon className="h-4 w-4 shrink-0" />
+                      <Icon className="h-5 w-5 shrink-0" />
                       <span>{item.label}</span>
                     </Link>
                   );
@@ -429,31 +437,33 @@ export function Shell({
               <button
                 type="button"
                 onClick={handleLogout}
-                className="flex min-h-[44px] items-center gap-3 rounded-lg px-3 text-sm text-[#CBD5E1] hover:bg-[#FFFFFF]/10"
+                className="mt-3 flex min-h-[48px] items-center gap-3 rounded-2xl bg-[#FFFFFF]/10 px-3 text-sm font-bold text-[#E7DCCB]"
               >
-                <LogOut className="h-4 w-4" />
-                <span>Sign out ({user.username})</span>
+                <LogOut className="h-5 w-5" />
+                <span>
+                  {user.name} · {user.role}
+                </span>
               </button>
             </nav>
           </div>
         )}
 
-        {/* Main Content */}
-        <div className="flex min-w-0 flex-1 flex-col">
+        {/* Main content */}
+        <div className="flex min-w-0 flex-1 flex-col pb-20 md:pb-0">
           {waitingWorker && (
             <div
               role="status"
               aria-live="polite"
-              className="flex items-center justify-between gap-3 border-b border-[#E5E7EB] bg-[#DBEAFE] px-4 py-2 text-sm text-[#1D4ED8]"
+              className="flex items-center justify-between gap-3 border-b-2 border-[#26221F] bg-[#FFC531] px-4 py-2 text-sm font-bold text-[#26221F]"
             >
-              <span className="flex items-center gap-2 font-medium">
+              <span className="flex items-center gap-2">
                 <RefreshCw className="h-4 w-4" />
-                Update ready. Drafts and offline queue will be preserved.
+                ✨ Update ready — drafts stay safe.
               </span>
               <button
                 type="button"
                 onClick={() => waitingWorker.postMessage({ type: "SKIP_WAITING" })}
-                className="min-h-[36px] rounded-md bg-[#2563EB] px-3 text-xs font-semibold text-[#FFFFFF]"
+                className="sticker-btn min-h-[36px] rounded-full bg-[#E8501E] px-3 text-xs font-black text-[#FFFFFF]"
               >
                 Reload
               </button>
@@ -461,6 +471,33 @@ export function Shell({
           )}
           <main className="min-w-0 flex-1">{children}</main>
         </div>
+
+        {/* Mobile bottom tab bar */}
+        <nav
+          aria-label="Mobile"
+          className="no-scrollbar fixed inset-x-0 bottom-0 z-40 flex items-stretch gap-1 overflow-x-auto border-t-[3px] border-[#26221F] bg-[#FFF6E9] px-2 py-2 md:hidden"
+        >
+          {visibleNav.map((item) => {
+            const Icon = item.icon;
+            const active = pathname.startsWith(item.href);
+            return (
+              <Link
+                key={item.href}
+                href={item.href}
+                aria-label={item.label}
+                aria-current={active ? "page" : undefined}
+                className={`flex min-h-[52px] min-w-[60px] flex-1 flex-col items-center justify-center gap-0.5 rounded-2xl border-2 ${
+                  active
+                    ? "-rotate-1 border-[#26221F] bg-[#FFC531] text-[#26221F] shadow-[2px_2px_0_#26221F]"
+                    : "border-transparent text-[#77675A]"
+                }`}
+              >
+                <Icon className="h-5 w-5" />
+                <span className="text-[9px] font-extrabold uppercase">{item.short}</span>
+              </Link>
+            );
+          })}
+        </nav>
       </div>
     </SyncContext.Provider>
   );

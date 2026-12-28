@@ -3,14 +3,24 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import {
+  Armchair,
+  BadgePercent,
+  Banknote,
+  Bike,
   CheckCircle2,
   Clock,
+  MapPin,
   Minus,
+  PauseCircle,
+  Phone,
   Plus,
   Printer,
   Search,
+  Send,
   ShoppingBag,
+  ShoppingCart,
   Trash2,
+  User,
   UtensilsCrossed,
   X,
 } from "lucide-react";
@@ -27,6 +37,18 @@ import {
   saveMenuSnapshot,
 } from "@/lib/offline-queue.ts";
 import { ONLINE_STATUS_STYLE, type OrderType } from "@/lib/status.ts";
+import { EmptyState, FoodSticker, foodEmoji, tileTone } from "@/components/ui.tsx";
+
+const ORDER_TYPE_TABS: Array<{
+  id: OrderType;
+  label: string;
+  emoji: string;
+  icon: React.ComponentType<{ className?: string }>;
+}> = [
+  { id: "dine_in", label: "Dine In", emoji: "🍽️", icon: UtensilsCrossed },
+  { id: "takeaway", label: "Takeaway", emoji: "🛍️", icon: ShoppingBag },
+  { id: "delivery", label: "Delivery", emoji: "🛵", icon: Bike },
+];
 
 interface CategoryItem {
   id: string;
@@ -671,23 +693,33 @@ export function PosTerminal() {
 
   const cartPanel = (
     <div className="flex h-full flex-col bg-[#FFFFFF]">
-      <div className="flex items-center justify-between border-b border-[#E5E7EB] px-4 py-3">
-        <div>
-          <h2 className="text-sm font-bold text-[#0F172A]">
-            {editingOrderNumber ? `Order #${editingOrderNumber} (Add-on)` : "Current Order"}
-          </h2>
-          <p className="text-xs text-[#64748B]">
-            {orderType === "dine_in" && selectedTable
-              ? `Table ${selectedTable.code}`
-              : orderType.replace("_", " ").toUpperCase()}
-          </p>
+      <div className="flex items-center justify-between gap-2 border-b-2 border-[#26221F] bg-[#FFEDCB] px-4 py-3">
+        <div className="flex items-center gap-2.5">
+          <span className="sticker-badge flex h-11 w-11 -rotate-3 items-center justify-center bg-[#FFFFFF] text-xl" aria-hidden="true">
+            {editingOrderNumber ? "➕" : "🧾"}
+          </span>
+          <div>
+            <h2 className="text-base font-black leading-tight text-[#26221F]">
+              {editingOrderNumber ? `#${editingOrderNumber} ➕` : "🧾 Order"}
+            </h2>
+            <p className="flex items-center gap-1 text-xs font-bold text-[#77675A]">
+              {orderType === "dine_in" && selectedTable ? (
+                <>
+                  <Armchair className="h-3.5 w-3.5" aria-hidden="true" />
+                  {selectedTable.code}
+                </>
+              ) : (
+                ORDER_TYPE_TABS.find((t) => t.id === orderType)?.label
+              )}
+            </p>
+          </div>
         </div>
-        <div className="flex items-center gap-1">
+        <div className="flex items-center gap-1.5">
           <select
             aria-label="Receipt paper width"
             value={printWidth}
             onChange={(e) => setPrintWidth(e.target.value as "58mm" | "80mm")}
-            className="min-h-[36px] rounded border border-[#E5E7EB] bg-[#F8FAFC] px-1.5 text-xs text-[#0F172A]"
+            className="min-h-[36px] rounded-full border-2 border-[#26221F] bg-[#FFFFFF] px-1.5 text-xs font-bold text-[#26221F]"
           >
             <option value="80mm">80mm</option>
             <option value="58mm">58mm</option>
@@ -695,8 +727,9 @@ export function PosTerminal() {
           <button
             type="button"
             aria-label="Clear cart"
+            title="Clear cart"
             onClick={clearCart}
-            className="flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg text-[#64748B] hover:bg-[#F3F4F6] hover:text-[#991B1B]"
+            className="sticker-btn flex min-h-[40px] min-w-[40px] items-center justify-center rounded-xl bg-[#FFFFFF] text-[#991B1B]"
           >
             <Trash2 className="h-4 w-4" />
           </button>
@@ -705,10 +738,7 @@ export function PosTerminal() {
 
       <div className="flex-1 overflow-y-auto px-4 py-3">
         {cart.length === 0 ? (
-          <div className="flex h-40 flex-col items-center justify-center text-center text-sm text-[#64748B]">
-            <ShoppingBag className="mb-2 h-8 w-8 text-[#CBD5E1]" />
-            <span>Tap menu items to start order</span>
-          </div>
+          <EmptyState emoji="🛒" title="Tap a dish to start" hint="Nothing here yet" />
         ) : (
           <ul className="space-y-2.5">
             {cart.map((line) => {
@@ -720,23 +750,27 @@ export function PosTerminal() {
               return (
                 <li
                   key={line.key}
-                  className="rounded-xl border border-[#E5E7EB] p-2.5"
+                  className="rounded-2xl border-2 border-[#26221F] p-2.5 shadow-[3px_3px_0_#26221F]"
+                  style={{ backgroundColor: tileTone(line.name) }}
                 >
                   <div className="flex items-start justify-between gap-2">
-                    <div className="min-w-0">
-                      <div className="truncate text-sm font-semibold text-[#0F172A]">
-                        {line.name}
-                      </div>
-                      {line.modifiers.length > 0 && (
-                        <div className="text-xs text-[#64748B]">
-                          {line.modifiers.map((m) => m.name).join(", ")}
+                    <div className="flex min-w-0 items-start gap-2">
+                      <FoodSticker name={line.name} className="text-2xl" />
+                      <div className="min-w-0">
+                        <div className="truncate text-sm font-extrabold text-[#26221F]">
+                          {line.name}
                         </div>
-                      )}
-                      {line.note && (
-                        <div className="text-xs text-[#9A3412]">Note: {line.note}</div>
-                      )}
+                        {line.modifiers.length > 0 && (
+                          <div className="text-xs font-medium text-[#77675A]">
+                            {line.modifiers.map((m) => m.name).join(", ")}
+                          </div>
+                        )}
+                        {line.note && (
+                          <div className="text-xs font-bold text-[#9A3412]">📝 {line.note}</div>
+                        )}
+                      </div>
                     </div>
-                    <span className="shrink-0 text-sm font-semibold text-[#0F172A]">
+                    <span className="sticker-badge shrink-0 bg-[#FFFFFF] px-2 py-0.5 text-sm font-black text-[#26221F]">
                       {formatMoney(lineTotal, settings.currency)}
                     </span>
                   </div>
@@ -746,28 +780,30 @@ export function PosTerminal() {
                         type="button"
                         aria-label={`Decrease ${line.name}`}
                         onClick={() => updateQty(line.key, -1)}
-                        className="flex min-h-[38px] min-w-[38px] items-center justify-center rounded-lg border border-[#E5E7EB] bg-[#F3F4F6] text-[#0F172A]"
+                        className="sticker-btn flex min-h-[38px] min-w-[38px] items-center justify-center rounded-full bg-[#FFFFFF] text-[#26221F]"
                       >
-                        <Minus className="h-3.5 w-3.5" />
+                        <Minus className="h-4 w-4" />
                       </button>
-                      <span className="w-6 text-center text-sm font-semibold">
+                      <span className="sticker-badge flex h-9 w-9 items-center justify-center bg-[#FFC531] text-base font-black text-[#26221F]">
                         {line.qty}
                       </span>
                       <button
                         type="button"
                         aria-label={`Increase ${line.name}`}
                         onClick={() => updateQty(line.key, 1)}
-                        className="flex min-h-[38px] min-w-[38px] items-center justify-center rounded-lg border border-[#E5E7EB] bg-[#F3F4F6] text-[#0F172A]"
+                        className="sticker-btn flex min-h-[38px] min-w-[38px] items-center justify-center rounded-full bg-[#FFFFFF] text-[#26221F]"
                       >
-                        <Plus className="h-3.5 w-3.5" />
+                        <Plus className="h-4 w-4" />
                       </button>
                     </div>
                     <button
                       type="button"
+                      aria-label={`Remove ${line.name}`}
+                      title="Remove"
                       onClick={() => updateQty(line.key, -line.qty)}
-                      className="min-h-[38px] px-2 text-xs text-[#64748B] hover:text-[#991B1B]"
+                      className="flex min-h-[38px] min-w-[38px] items-center justify-center rounded-full text-[#77675A] hover:text-[#991B1B]"
                     >
-                      Remove
+                      <X className="h-4 w-4" />
                     </button>
                   </div>
                 </li>
@@ -777,23 +813,27 @@ export function PosTerminal() {
         )}
       </div>
 
-      <div className="space-y-3 border-t border-[#E5E7EB] bg-[#F8FAFC] p-4">
-        <div className="flex items-center justify-between text-xs text-[#64748B]">
-          <label htmlFor="order-discount">Discount ({settings.currency})</label>
+      <div className="space-y-3 border-t-2 border-[#26221F] bg-[#FFF6E9] p-4">
+        <div className="flex items-center justify-between text-xs font-bold text-[#77675A]">
+          <label htmlFor="order-discount" className="flex items-center gap-1.5">
+            <BadgePercent className="h-4 w-4 text-[#E8501E]" aria-hidden="true" />
+            {settings.currency}
+          </label>
           <input
             id="order-discount"
             type="number"
             min="0"
             step="0.01"
             inputMode="decimal"
+            aria-label={`Discount (${settings.currency})`}
             value={discountInput}
             onChange={(e) => setDiscountInput(e.target.value)}
-            className="min-h-[36px] w-24 rounded-md border border-[#E5E7EB] bg-[#FFFFFF] px-2 text-right text-xs text-[#0F172A]"
+            className="min-h-[36px] w-24 rounded-full border-2 border-[#26221F] bg-[#FFFFFF] px-2 text-right text-xs font-bold text-[#26221F]"
           />
         </div>
 
         <div className="space-y-1 text-sm">
-          <div className="flex justify-between text-[#64748B]">
+          <div className="flex justify-between text-[#77675A]">
             <span>Subtotal</span>
             <span>{formatMoney(totals.subtotalCents, settings.currency)}</span>
           </div>
@@ -804,50 +844,60 @@ export function PosTerminal() {
             </div>
           )}
           {totals.serviceChargeCents > 0 && (
-            <div className="flex justify-between text-[#64748B]">
+            <div className="flex justify-between text-[#77675A]">
               <span>Service</span>
               <span>{formatMoney(totals.serviceChargeCents, settings.currency)}</span>
             </div>
           )}
-          <div className="flex justify-between text-[#64748B]">
+          <div className="flex justify-between text-[#77675A]">
             <span>
               Tax ({(settings.taxBps / 100).toFixed(2).replace(/\.00$/, "")}%)
             </span>
             <span>{formatMoney(totals.taxCents, settings.currency)}</span>
           </div>
-          <div className="flex justify-between border-t border-[#E5E7EB] pt-2 text-lg font-bold text-[#0F172A]">
-            <span>Total</span>
-            <span>{formatMoney(totals.totalCents, settings.currency)}</span>
+          <div className="flex items-center justify-between border-t-2 border-dashed border-[#26221F] pt-2 text-lg font-black text-[#26221F]">
+            <span>💰 Total</span>
+            <span className="sticker-badge bg-[#FFC531] px-3 py-1 text-lg">{formatMoney(totals.totalCents, settings.currency)}</span>
           </div>
         </div>
 
         <div className="grid grid-cols-4 gap-2">
           <button
             type="button"
+            aria-label="Clear cart"
+            title="Clear"
             disabled={cart.length === 0 || submitting}
             onClick={clearCart}
-            className="min-h-[44px] rounded-lg bg-[#F3F4F6] text-xs font-semibold text-[#0F172A] disabled:opacity-50"
+            className="sticker-btn flex min-h-[48px] flex-col items-center justify-center gap-0.5 rounded-2xl bg-[#FFFFFF] text-[#26221F] disabled:opacity-50"
           >
-            Clear
+            <Trash2 className="h-4 w-4" />
+            <span className="text-[10px] font-extrabold">Clear</span>
           </button>
           <button
             type="button"
+            aria-label="Hold order"
+            title="Hold (F2)"
             disabled={cart.length === 0 || submitting}
             onClick={() => void submitOrder({ hold: true, openPay: false })}
-            className="min-h-[44px] rounded-lg bg-[#F97316] text-xs font-semibold text-[#FFFFFF] disabled:opacity-50"
+            className="sticker-btn flex min-h-[48px] flex-col items-center justify-center gap-0.5 rounded-2xl bg-[#F97316] text-[#FFFFFF] disabled:opacity-50"
           >
-            Hold
+            <PauseCircle className="h-4 w-4" />
+            <span className="text-[10px] font-extrabold">Hold</span>
           </button>
           <button
             type="button"
             onClick={handlePrintPreview}
-            className="flex min-h-[44px] items-center justify-center rounded-lg border border-[#E5E7EB] bg-[#FFFFFF] text-[#0F172A]"
+            className="sticker-btn flex min-h-[48px] flex-col items-center justify-center gap-0.5 rounded-2xl bg-[#FFFFFF] text-[#26221F]"
             aria-label="Print receipt"
+            title="Print"
           >
             <Printer className="h-4 w-4" />
+            <span className="text-[10px] font-extrabold">Print</span>
           </button>
           <button
             type="button"
+            aria-label="Place order"
+            title="Place (F9)"
             disabled={cart.length === 0 || submitting}
             onClick={() =>
               void submitOrder({
@@ -855,9 +905,10 @@ export function PosTerminal() {
                 openPay: false,
               })
             }
-            className="min-h-[44px] rounded-lg bg-[#22C55E] px-1 text-xs font-bold text-[#FFFFFF] disabled:opacity-50"
+            className="sticker-btn flex min-h-[48px] flex-col items-center justify-center gap-0.5 rounded-2xl bg-[#149A4C] px-1 text-[#FFFFFF] disabled:opacity-50"
           >
-            Place
+            <Send className="h-4 w-4" />
+            <span className="text-[10px] font-extrabold">Place</span>
           </button>
         </div>
 
@@ -866,11 +917,12 @@ export function PosTerminal() {
             type="button"
             disabled={cart.length === 0 || submitting}
             onClick={() => void submitOrder({ hold: false, openPay: true })}
-            className="min-h-[48px] w-full rounded-lg bg-[#22C55E] px-4 text-sm font-bold text-[#FFFFFF] transition hover:bg-[#16A34A] disabled:opacity-50"
+            className="sticker-btn flex min-h-[52px] w-full items-center justify-center gap-2 rounded-2xl bg-[#E8501E] px-4 text-base font-black text-[#FFFFFF] disabled:opacity-50"
           >
+            <Banknote className="h-5 w-5" aria-hidden="true" />
             {submitting
-              ? "Submitting..."
-              : `Pay (${formatMoney(totals.totalCents, settings.currency)})`}
+              ? "⏳…"
+              : formatMoney(totals.totalCents, settings.currency)}
           </button>
         )}
       </div>
@@ -879,55 +931,75 @@ export function PosTerminal() {
 
   return (
     <>
-      <div className="flex h-[calc(100vh-3.5rem)] flex-col md:h-screen md:flex-row">
+      <div className="flex h-[calc(100dvh-3.5rem)] flex-col md:h-screen md:flex-row">
         {/* Menu Side */}
-        <div className="flex min-w-0 flex-1 flex-col bg-[#F8FAFC]">
+        <div className="flex min-w-0 flex-1 flex-col bg-transparent">
           {/* Top Controls */}
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E5E7EB] bg-[#FFFFFF] px-4 py-2.5">
+          <div className="flex flex-wrap items-center justify-between gap-2 px-4 pt-3 sm:px-5">
             <div className="flex flex-wrap items-center gap-2">
-              <select
-                aria-label="Order type"
-                value={orderType}
-                onChange={(e) => setOrderType(e.target.value as OrderType)}
-                className="min-h-[44px] rounded-lg border border-[#E5E7EB] bg-[#F8FAFC] px-3 text-sm font-medium text-[#0F172A]"
-              >
-                <option value="dine_in">Dine In</option>
-                <option value="takeaway">Takeaway</option>
-                <option value="delivery">Delivery</option>
-              </select>
+              <div className="sticker-card flex items-center gap-1 rounded-full p-1" role="group" aria-label="Order type">
+                {ORDER_TYPE_TABS.map((tab) => {
+                  const Icon = tab.icon;
+                  const active = orderType === tab.id;
+                  return (
+                    <button
+                      key={tab.id}
+                      type="button"
+                      aria-pressed={active}
+                      aria-label={tab.label}
+                      title={tab.label}
+                      onClick={() => setOrderType(tab.id)}
+                      className={`flex min-h-[40px] items-center gap-1.5 rounded-full border-2 px-3 text-sm font-extrabold transition ${
+                        active
+                          ? "-rotate-1 border-[#26221F] bg-[#FFC531] text-[#26221F] shadow-[2px_2px_0_#26221F]"
+                          : "border-transparent text-[#77675A] hover:text-[#26221F]"
+                      }`}
+                    >
+                      <span aria-hidden="true">{tab.emoji}</span>
+                      <Icon className="hidden h-4 w-4 sm:block" aria-hidden="true" />
+                      <span className="hidden sm:inline">{tab.label}</span>
+                    </button>
+                  );
+                })}
+              </div>
 
               {orderType === "dine_in" && (
-                <select
-                  aria-label="Select table"
-                  value={tableId}
-                  onChange={(e) => setTableId(e.target.value)}
-                  className="min-h-[44px] rounded-lg border border-[#E5E7EB] bg-[#F8FAFC] px-3 text-sm font-medium text-[#0F172A]"
-                >
-                  {tables.map((t) => (
-                    <option key={t.id} value={t.id}>
-                      Table {t.code} ({t.seats} pax)
-                    </option>
-                  ))}
-                </select>
+                <div className="relative">
+                  <Armchair className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#E8501E]" aria-hidden="true" />
+                  <select
+                    aria-label="Select table"
+                    value={tableId}
+                    onChange={(e) => setTableId(e.target.value)}
+                    className="sticker-btn min-h-[48px] rounded-full bg-[#FFFFFF] pl-9 pr-3 text-sm font-extrabold text-[#26221F]"
+                  >
+                    {tables.map((t) => (
+                      <option key={t.id} value={t.id}>
+                        {t.code} · 👥{t.seats}
+                      </option>
+                    ))}
+                  </select>
+                </div>
               )}
             </div>
 
             <div className="flex items-center gap-3">
               <div className="relative">
-                <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#64748B]" />
+                <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-[#77675A]" />
                 <input
                   ref={searchRef}
                   type="search"
-                  placeholder="Search menu (/)"
+                  aria-label="Search menu"
+                  placeholder="🔍 …  ( / )"
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
-                  className="min-h-[44px] w-44 rounded-lg border border-[#E5E7EB] bg-[#F8FAFC] pl-9 pr-3 text-sm text-[#0F172A] sm:w-56"
+                  className="sticker-card min-h-[48px] w-44 rounded-full pl-11 pr-3 text-sm font-bold text-[#26221F] placeholder:text-[#B49B82] sm:w-64"
                 />
               </div>
-              <div className="hidden items-center gap-2 text-xs text-[#64748B] lg:flex">
+              <div className="hidden items-center gap-2 text-xs font-bold text-[#77675A] lg:flex">
+                <Clock className="h-4 w-4" aria-hidden="true" />
                 <span>{clockLabel}</span>
                 <span
-                  className="inline-block h-2.5 w-2.5 rounded-full"
+                  className="inline-block h-2.5 w-2.5 rounded-full border border-[#26221F]"
                   style={{ backgroundColor: dotHex }}
                   title={ONLINE_STATUS_STYLE[onlineState].label}
                 />
@@ -936,58 +1008,72 @@ export function PosTerminal() {
           </div>
 
           {orderType !== "dine_in" && (
-            <div className="grid gap-2 border-b border-[#E5E7EB] bg-[#FFFFFF] px-4 py-2 sm:grid-cols-3">
-              <input
-                type="text"
-                placeholder="Customer name (optional)"
-                value={customerName}
-                onChange={(e) => setCustomerName(e.target.value)}
-                className="min-h-[40px] rounded-lg border border-[#E5E7EB] px-3 text-xs text-[#0F172A]"
-              />
-              <input
-                type="tel"
-                placeholder="Phone (optional)"
-                value={customerPhone}
-                onChange={(e) => setCustomerPhone(e.target.value)}
-                className="min-h-[40px] rounded-lg border border-[#E5E7EB] px-3 text-xs text-[#0F172A]"
-              />
-              {orderType === "delivery" && (
+            <div className="grid gap-2 px-4 pt-3 sm:grid-cols-3 sm:px-5">
+              <div className="relative">
+                <User className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#77675A]" aria-hidden="true" />
                 <input
                   type="text"
-                  placeholder="Address (optional)"
-                  value={customerAddress}
-                  onChange={(e) => setCustomerAddress(e.target.value)}
-                  className="min-h-[40px] rounded-lg border border-[#E5E7EB] px-3 text-xs text-[#0F172A]"
+                  aria-label="Customer name (optional)"
+                  placeholder="👤 Name (optional)"
+                  value={customerName}
+                  onChange={(e) => setCustomerName(e.target.value)}
+                  className="sticker-card min-h-[44px] w-full rounded-full py-2 pl-10 pr-3 text-sm font-bold text-[#26221F]"
                 />
+              </div>
+              <div className="relative">
+                <Phone className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#77675A]" aria-hidden="true" />
+                <input
+                  type="tel"
+                  aria-label="Phone (optional)"
+                  placeholder="📞 Phone (optional)"
+                  value={customerPhone}
+                  onChange={(e) => setCustomerPhone(e.target.value)}
+                  className="sticker-card min-h-[44px] w-full rounded-full py-2 pl-10 pr-3 text-sm font-bold text-[#26221F]"
+                />
+              </div>
+              {orderType === "delivery" && (
+                <div className="relative">
+                  <MapPin className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#77675A]" aria-hidden="true" />
+                  <input
+                    type="text"
+                    aria-label="Address (optional)"
+                    placeholder="📍 Address (optional)"
+                    value={customerAddress}
+                    onChange={(e) => setCustomerAddress(e.target.value)}
+                    className="sticker-card min-h-[44px] w-full rounded-full py-2 pl-10 pr-3 text-sm font-bold text-[#26221F]"
+                  />
+                </div>
               )}
             </div>
           )}
 
           {/* Category Tabs */}
-          <div className="flex gap-2 overflow-x-auto border-b border-[#E5E7EB] bg-[#FFFFFF] px-4 py-2.5">
+          <div className="no-scrollbar flex gap-2 overflow-x-auto px-4 py-3 sm:px-5">
             <button
               type="button"
               onClick={() => setSelectedCategory("all")}
-              className={`min-h-[40px] shrink-0 rounded-full px-4 text-sm font-semibold transition ${
+              aria-pressed={selectedCategory === "all"}
+              className={`flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-full border-2 px-4 text-sm font-extrabold transition ${
                 selectedCategory === "all"
-                  ? "bg-[#2563EB] text-[#FFFFFF]"
-                  : "bg-[#F3F4F6] text-[#0F172A] hover:bg-[#E5E7EB]"
+                  ? "-rotate-1 border-[#26221F] bg-[#E8501E] text-[#FFFFFF] shadow-[3px_3px_0_#26221F]"
+                  : "sticker-btn bg-[#FFFFFF] text-[#26221F]"
               }`}
             >
-              All
+              <span aria-hidden="true">✨</span> All
             </button>
             {categories.map((cat) => (
               <button
                 key={cat.id}
                 type="button"
                 onClick={() => setSelectedCategory(cat.id)}
-                className={`min-h-[40px] shrink-0 rounded-full px-4 text-sm font-semibold transition ${
+                aria-pressed={selectedCategory === cat.id}
+                className={`flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-full border-2 px-4 text-sm font-extrabold transition ${
                   selectedCategory === cat.id
-                    ? "bg-[#2563EB] text-[#FFFFFF]"
-                    : "bg-[#F3F4F6] text-[#0F172A] hover:bg-[#E5E7EB]"
+                    ? "-rotate-1 border-[#26221F] bg-[#E8501E] text-[#FFFFFF] shadow-[3px_3px_0_#26221F]"
+                    : "sticker-btn bg-[#FFFFFF] text-[#26221F]"
                 }`}
               >
-                {cat.name}
+                <span aria-hidden="true">{foodEmoji(cat.name)}</span> {cat.name}
               </button>
             ))}
           </div>
@@ -996,14 +1082,14 @@ export function PosTerminal() {
             <div
               role="status"
               aria-live="polite"
-              className="mx-4 mt-3 flex items-center justify-between rounded-lg border border-[#E5E7EB] bg-[#FEF3C7] px-3 py-2 text-sm text-[#92400E]"
+              className="sticker-card mx-4 flex items-center justify-between gap-2 bg-[#FEF3C7] px-3 py-2 text-sm font-bold text-[#92400E] sm:mx-5"
             >
-              <span>{notice}</span>
+              <span>🔔 {notice}</span>
               <button
                 type="button"
                 onClick={() => setNotice(null)}
                 aria-label="Dismiss notice"
-                className="ml-2 p-1"
+                className="flex min-h-[36px] min-w-[36px] items-center justify-center rounded-full"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -1011,67 +1097,82 @@ export function PosTerminal() {
           )}
 
           {/* Menu Grid */}
-          <div className="flex-1 overflow-y-auto p-4 pb-24 md:pb-4">
-            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
-              {filteredItems.map((item) => (
-                <button
-                  key={item.id}
-                  type="button"
-                  disabled={!item.isAvailable}
-                  onClick={() => handleMenuClick(item)}
-                  className={`flex flex-col overflow-hidden rounded-xl border border-[#E5E7EB] bg-[#FFFFFF] text-left shadow-sm transition ${
-                    item.isAvailable
-                      ? "hover:border-[#2563EB] hover:shadow"
-                      : "cursor-not-allowed opacity-55"
-                  }`}
-                >
-                  <div className="relative aspect-[16/10] w-full bg-[#F3F4F6]">
-                    {item.imageUrl ? (
-                      // eslint-disable-next-line @next/next/no-img-element
-                      <img
-                        src={item.imageUrl}
-                        alt={item.name}
-                        className="h-full w-full object-cover"
-                      />
-                    ) : (
-                      <div className="flex h-full w-full items-center justify-center text-[#94A3B8]">
-                        <UtensilsCrossed className="h-8 w-8" />
-                      </div>
-                    )}
-                    {!item.isAvailable && (
-                      <span className="absolute right-2 top-2 rounded bg-[#FEE2E2] px-2 py-0.5 text-[11px] font-bold text-[#991B1B]">
-                        86&apos;d
+          <div className="flex-1 overflow-y-auto p-4 pb-40 pt-1 sm:px-5 md:pb-4">
+            {filteredItems.length === 0 ? (
+              <EmptyState emoji="🔍" title="No dishes found" hint="Try another search or category" />
+            ) : (
+              <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
+                {filteredItems.map((item) => (
+                  <button
+                    key={item.id}
+                    type="button"
+                    disabled={!item.isAvailable}
+                    onClick={() => handleMenuClick(item)}
+                    aria-label={`${item.name}, ${formatMoney(item.priceCents, settings.currency)}${item.isAvailable ? "" : ", unavailable"}`}
+                    className={`sticker-tile flex flex-col overflow-hidden rounded-3xl bg-[#FFFFFF] text-left ${
+                      item.isAvailable ? "" : "cursor-not-allowed opacity-60 saturate-0"
+                    }`}
+                  >
+                    <div
+                      className="relative flex aspect-[16/10] w-full items-center justify-center"
+                      style={{ backgroundColor: tileTone(item.name) }}
+                    >
+                      {item.imageUrl ? (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img
+                          src={item.imageUrl}
+                          alt={item.name}
+                          className="h-full w-full object-cover"
+                        />
+                      ) : (
+                        <FoodSticker name={item.name} className="text-5xl drop-shadow-[2px_2px_0_rgba(38,34,31,0.25)]" />
+                      )}
+                      <span className="sticker-badge absolute bottom-2 left-2 flex items-center gap-0.5 bg-[#FFFFFF] px-1.5 py-0.5 text-[11px] font-extrabold text-[#26221F]">
+                        <Clock className="h-3 w-3" aria-hidden="true" />
+                        {item.prepMinutes}m
                       </span>
-                    )}
-                  </div>
-                  <div className="p-2.5">
-                    <div className="truncate text-sm font-semibold text-[#0F172A]">
-                      {item.name}
+                      {!item.isAvailable && (
+                        <span className="sticker-badge absolute right-2 top-2 rotate-6 bg-[#EF4444] px-2 py-0.5 text-[11px] font-black text-[#FFFFFF]">
+                          86&apos;d 🚫
+                        </span>
+                      )}
                     </div>
-                    <div className="mt-0.5 text-sm font-bold text-[#2563EB]">
-                      {formatMoney(item.priceCents, settings.currency)}
+                    <div className="p-2.5">
+                      <div className="line-clamp-2 min-h-[2.5em] text-sm font-extrabold leading-tight text-[#26221F]">
+                        {item.name}
+                      </div>
+                      <div className="mt-1.5">
+                        <span className="sticker-badge inline-block bg-[#FFC531] px-2 py-0.5 text-sm font-black text-[#26221F]">
+                          {formatMoney(item.priceCents, settings.currency)}
+                        </span>
+                      </div>
                     </div>
-                  </div>
-                </button>
-              ))}
-            </div>
+                  </button>
+                ))}
+              </div>
+            )}
           </div>
         </div>
 
         {/* Desktop Cart */}
-        <aside className="hidden w-80 shrink-0 border-l border-[#E5E7EB] md:block lg:w-96">
+        <aside className="hidden w-80 shrink-0 border-l-[3px] border-[#26221F] md:block lg:w-96">
           {cartPanel}
         </aside>
       </div>
 
-      {/* Mobile Bottom Cart Bar */}
-      <div className="fixed inset-x-0 bottom-0 z-30 border-t border-[#E5E7EB] bg-[#FFFFFF] p-3 shadow-lg md:hidden">
+      {/* Mobile Bottom Cart Bar (floats above the bottom tab bar) */}
+      <div className="fixed inset-x-3 bottom-[84px] z-30 md:hidden">
         <button
           type="button"
           onClick={() => setMobileCartOpen(true)}
-          className="flex min-h-[48px] w-full items-center justify-between rounded-xl bg-[#22C55E] px-4 text-sm font-bold text-[#FFFFFF]"
+          aria-label={`Open current order, ${totalItemCount} items, ${formatMoney(totals.totalCents, settings.currency)}`}
+          className="sticker-btn flex min-h-[54px] w-full items-center justify-between rounded-full bg-[#E8501E] px-5 text-base font-black text-[#FFFFFF]"
         >
-          <span>Current Order ({totalItemCount})</span>
+          <span className="flex items-center gap-2">
+            <ShoppingCart className="h-5 w-5" aria-hidden="true" />
+            🧾
+            <span className="sticker-badge bg-[#FFC531] px-2 py-0.5 text-sm text-[#26221F]">{totalItemCount}</span>
+          </span>
           <span>{formatMoney(totals.totalCents, settings.currency)}</span>
         </button>
       </div>
@@ -1082,15 +1183,15 @@ export function PosTerminal() {
           role="dialog"
           aria-modal="true"
           aria-label="Current order cart"
-          className="fixed inset-0 z-50 flex flex-col justify-end bg-[#0F172A]/60 md:hidden"
+          className="fixed inset-0 z-50 flex flex-col justify-end bg-[#26221F]/60 md:hidden"
         >
-          <div className="max-h-[88vh] overflow-hidden rounded-t-2xl bg-[#FFFFFF]">
-            <div className="flex justify-end border-b border-[#E5E7EB] px-2 pt-2">
+          <div className="pop-in max-h-[88vh] overflow-hidden rounded-t-[28px] border-t-[3px] border-[#26221F] bg-[#FFFFFF]">
+            <div className="flex justify-end px-2 pt-2">
               <button
                 type="button"
                 aria-label="Close cart"
                 onClick={() => setMobileCartOpen(false)}
-                className="flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg text-[#64748B]"
+                className="sticker-btn flex min-h-[40px] min-w-[40px] items-center justify-center rounded-full bg-[#FFC531] text-[#26221F]"
               >
                 <X className="h-5 w-5" />
               </button>
@@ -1106,23 +1207,32 @@ export function PosTerminal() {
           role="dialog"
           aria-modal="true"
           aria-labelledby="modifier-modal-title"
-          className="fixed inset-0 z-50 flex items-center justify-center bg-[#0F172A]/60 p-4"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#26221F]/60 p-4"
         >
-          <div className="w-full max-w-sm rounded-2xl border border-[#E5E7EB] bg-[#FFFFFF] p-5 shadow-xl">
+          <div className="sticker-card pop-in w-full max-w-sm p-5">
             <div className="flex items-start justify-between gap-2">
-              <div>
-                <h2 id="modifier-modal-title" className="text-base font-bold text-[#0F172A]">
-                  {modifierItem.name}
-                </h2>
-                <p className="text-xs text-[#64748B]">
-                  Base {formatMoney(modifierItem.priceCents, settings.currency)}
-                </p>
+              <div className="flex items-center gap-3">
+                <span
+                  className="sticker-badge flex h-14 w-14 -rotate-3 items-center justify-center"
+                  style={{ backgroundColor: tileTone(modifierItem.name) }}
+                  aria-hidden="true"
+                >
+                  <FoodSticker name={modifierItem.name} className="text-3xl" />
+                </span>
+                <div>
+                  <h2 id="modifier-modal-title" className="text-base font-black text-[#26221F]">
+                    {modifierItem.name}
+                  </h2>
+                  <p className="text-xs font-bold text-[#77675A]">
+                    {formatMoney(modifierItem.priceCents, settings.currency)}
+                  </p>
+                </div>
               </div>
               <button
                 type="button"
                 aria-label="Close modifiers"
                 onClick={() => setModifierItem(null)}
-                className="flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg text-[#64748B]"
+                className="sticker-btn flex min-h-[40px] min-w-[40px] items-center justify-center rounded-full bg-[#FFFFFF] text-[#26221F]"
               >
                 <X className="h-5 w-5" />
               </button>
@@ -1134,9 +1244,11 @@ export function PosTerminal() {
                 return (
                   <label
                     key={mod.id}
-                    className="flex min-h-[44px] cursor-pointer items-center justify-between rounded-lg border border-[#E5E7EB] px-3 py-2 text-sm"
+                    className={`flex min-h-[48px] cursor-pointer items-center justify-between rounded-2xl border-2 border-[#26221F] px-3 py-2 text-sm transition ${
+                      checked ? "bg-[#FFC531] shadow-[3px_3px_0_#26221F]" : "bg-[#FFFFFF]"
+                    }`}
                   >
-                    <span className="flex items-center gap-2">
+                    <span className="flex items-center gap-2.5">
                       <input
                         type="checkbox"
                         checked={checked}
@@ -1147,14 +1259,14 @@ export function PosTerminal() {
                               : [...prev, mod.id]
                           )
                         }
-                        className="h-4 w-4 accent-[#2563EB]"
+                        className="h-5 w-5 accent-[#E8501E]"
                       />
-                      <span className="font-medium text-[#0F172A]">{mod.name}</span>
+                      <span className="font-extrabold text-[#26221F]">{mod.name}</span>
                     </span>
-                    <span className="text-xs text-[#64748B]">
+                    <span className="sticker-badge bg-[#FFFFFF] px-2 py-0.5 text-xs font-black text-[#26221F]">
                       {mod.priceDeltaCents > 0
                         ? `+${formatMoney(mod.priceDeltaCents, settings.currency)}`
-                        : "Free"}
+                        : "🎁"}
                     </span>
                   </label>
                 );
@@ -1162,16 +1274,16 @@ export function PosTerminal() {
             </div>
 
             <div className="mt-3">
-              <label htmlFor="line-note" className="mb-1 block text-xs text-[#64748B]">
-                Kitchen Note
+              <label htmlFor="line-note" className="mb-1 block text-xs font-bold text-[#77675A]">
+                📝 Note
               </label>
               <input
                 id="line-note"
                 type="text"
                 value={lineNote}
                 onChange={(e) => setLineNote(e.target.value)}
-                placeholder="No ice, allergies, extra sauce..."
-                className="min-h-[44px] w-full rounded-lg border border-[#E5E7EB] px-3 text-sm text-[#0F172A]"
+                placeholder="No ice, allergies, extra sauce…"
+                className="min-h-[44px] w-full rounded-full border-2 border-[#26221F] px-3 text-sm font-bold text-[#26221F]"
               />
             </div>
 
@@ -1184,9 +1296,10 @@ export function PosTerminal() {
                 addLineToCart(modifierItem, mods, lineNote);
                 setModifierItem(null);
               }}
-              className="mt-4 min-h-[44px] w-full rounded-lg bg-[#2563EB] px-4 text-sm font-semibold text-[#FFFFFF]"
+              className="sticker-btn mt-4 flex min-h-[50px] w-full items-center justify-center gap-2 rounded-full bg-[#E8501E] px-4 text-base font-black text-[#FFFFFF]"
             >
-              Add to Order
+              <Plus className="h-5 w-5" aria-hidden="true" />
+              Add{chosenModIds.length > 0 ? ` (${chosenModIds.length})` : ""}
             </button>
           </div>
         </div>
@@ -1198,45 +1311,51 @@ export function PosTerminal() {
           role="dialog"
           aria-modal="true"
           aria-labelledby="order-placed-title"
-          className="fixed inset-0 z-50 flex items-center justify-center bg-[#0F172A]/60 p-4"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#26221F]/60 p-4"
         >
-          <div className="w-full max-w-xs rounded-2xl border border-[#E5E7EB] bg-[#FFFFFF] p-6 text-center shadow-xl">
-            <CheckCircle2 className="mx-auto h-14 w-14 text-[#22C55E]" />
-            <h2 id="order-placed-title" className="mt-3 text-xl font-bold text-[#0F172A]">
-              {confirmation.queuedOffline ? "Queued Offline" : "Order Placed!"}
+          <div className="sticker-card pop-in w-full max-w-xs p-6 text-center">
+            <span className="sticker-badge mx-auto flex h-20 w-20 rotate-3 items-center justify-center bg-[#DCFCE7] text-4xl" aria-hidden="true">
+              {confirmation.queuedOffline ? "📴" : "🎉"}
+            </span>
+            <CheckCircle2 className="mx-auto mt-2 h-8 w-8 text-[#149A4C]" aria-hidden="true" />
+            <h2 id="order-placed-title" className="mt-1 text-xl font-black text-[#26221F]">
+              {confirmation.queuedOffline ? "Saved offline" : "Order fired! 🔥"}
             </h2>
             {confirmation.orderNumber && (
-              <div className="mt-1 text-sm font-semibold text-[#64748B]">
-                Order #{confirmation.orderNumber}
+              <div className="mt-1 text-sm font-extrabold text-[#77675A]">
+                #{confirmation.orderNumber}
               </div>
             )}
             {confirmation.tableCode && (
-              <span className="mt-2 inline-block rounded-full bg-[#DCFCE7] px-3 py-1 text-xs font-semibold text-[#166534]">
-                Table {confirmation.tableCode}
+              <span className="sticker-badge mt-2 inline-flex items-center gap-1 bg-[#FFC531] px-3 py-1 text-xs font-black text-[#26221F]">
+                <Armchair className="h-3.5 w-3.5" aria-hidden="true" />
+                {confirmation.tableCode}
               </span>
             )}
-            <div className="mt-3 text-lg font-bold text-[#0F172A]">
-              Total: {formatMoney(confirmation.totalCents, settings.currency)}
+            <div className="sticker-badge mt-3 inline-block bg-[#FFF6E9] px-3 py-1 text-lg font-black text-[#26221F]">
+              💰 {formatMoney(confirmation.totalCents, settings.currency)}
             </div>
-            <div className="mt-1 flex items-center justify-center gap-1 text-xs text-[#64748B]">
-              <Clock className="h-3.5 w-3.5" />
-              <span>Estimated Time ≈ {confirmation.etaMinutes} min</span>
+            <div className="mt-2 flex items-center justify-center gap-1 text-xs font-bold text-[#77675A]">
+              <Clock className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>≈ {confirmation.etaMinutes} min</span>
             </div>
             <div className="mt-5 flex flex-col gap-2">
               <button
                 type="button"
                 onClick={() => setConfirmation(null)}
-                className="min-h-[44px] w-full rounded-lg bg-[#2563EB] text-sm font-semibold text-[#FFFFFF]"
+                className="sticker-btn flex min-h-[48px] w-full items-center justify-center gap-2 rounded-full bg-[#FFC531] text-base font-black text-[#26221F]"
               >
-                Done
+                <Plus className="h-5 w-5" aria-hidden="true" />
+                New order
               </button>
               {!confirmation.queuedOffline && (
                 <button
                   type="button"
                   onClick={handlePrintPreview}
-                  className="min-h-[44px] w-full rounded-lg bg-[#F3F4F6] text-sm font-semibold text-[#0F172A]"
+                  className="sticker-btn flex min-h-[44px] w-full items-center justify-center gap-2 rounded-full bg-[#FFFFFF] text-sm font-extrabold text-[#26221F]"
                 >
-                  Print Receipt
+                  <Printer className="h-4 w-4" aria-hidden="true" />
+                  🖨️ Receipt
                 </button>
               )}
             </div>

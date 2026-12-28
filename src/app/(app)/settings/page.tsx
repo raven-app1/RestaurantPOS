@@ -1,7 +1,22 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import {
+  BadgePercent,
+  Ban,
+  Check,
+  Coins,
+  Globe,
+  KeyRound,
+  Percent,
+  ReceiptText,
+  ScrollText,
+  Store,
+  UserPlus,
+  Users,
+} from "lucide-react";
 import { useAppContext } from "@/components/Shell.tsx";
+import { PageHead } from "@/components/ui.tsx";
 import type { UserRole } from "@/lib/db.ts";
 
 interface UserRow {
@@ -21,6 +36,77 @@ interface AuditRow {
   entityId: string;
   reason?: string;
   createdAt: string;
+}
+
+const ROLE_EMOJI: Record<UserRole, string> = {
+  waiter: "🍽️",
+  kitchen: "👨‍🍳",
+  cashier: "💰",
+  manager: "🧑‍💼",
+  admin: "👑",
+};
+
+const inputCls =
+  "min-h-[48px] w-full rounded-full border-2 border-[#26221F] bg-[#FFFFFF] px-4 text-sm font-bold text-[#26221F]";
+
+function Field({
+  id,
+  label,
+  emoji,
+  icon: Icon,
+  children,
+}: {
+  id: string;
+  label: string;
+  emoji: string;
+  icon: React.ComponentType<{ className?: string }>;
+  children: React.ReactNode;
+}) {
+  return (
+    <div>
+      <label htmlFor={id} className="mb-1 flex items-center gap-1.5 text-xs font-black text-[#77675A]">
+        <span aria-hidden="true">{emoji}</span>
+        <Icon className="h-3.5 w-3.5 text-[#E8501E]" aria-hidden="true" />
+        {label}
+      </label>
+      {children}
+    </div>
+  );
+}
+
+function Toggle({
+  checked,
+  onChange,
+  label,
+  emoji,
+}: {
+  checked: boolean;
+  onChange: (v: boolean) => void;
+  label: string;
+  emoji: string;
+}) {
+  return (
+    <label className="flex cursor-pointer items-center gap-2.5 text-sm font-extrabold text-[#26221F]">
+      <input
+        type="checkbox"
+        checked={checked}
+        onChange={(e) => onChange(e.target.checked)}
+        className="peer sr-only"
+      />
+      <span
+        aria-hidden="true"
+        className={`sticker-badge flex h-8 w-14 shrink-0 items-center rounded-full px-1 transition ${
+          checked ? "justify-end bg-[#149A4C]" : "justify-start bg-[#FFEDCB]"
+        }`}
+      >
+        <span className="flex h-5 w-5 items-center justify-center rounded-full border-2 border-[#26221F] bg-[#FFFFFF] text-[10px] font-black">
+          {checked ? "✓" : "•"}
+        </span>
+      </span>
+      <span aria-hidden="true">{emoji}</span>
+      {label}
+    </label>
+  );
 }
 
 export default function SettingsPage() {
@@ -157,70 +243,53 @@ export default function SettingsPage() {
 
   return (
     <div className="mx-auto max-w-5xl space-y-6 p-4">
-      <div>
-        <h1 className="text-xl font-bold text-[#0F172A]">Settings</h1>
-        <p className="text-xs text-[#64748B]">
-          Branch pricing rules, timezone, staff accounts, and audit trail
-        </p>
-      </div>
+      <PageHead emoji="⚙️" title="Settings" hint="Shop rules & crew 👇" />
 
       {message && (
-        <div role="status" className="rounded-lg bg-[#DCFCE7] px-3 py-2 text-sm text-[#166534]">
-          {message}
+        <div role="status" className="sticker-card flex items-center gap-2 bg-[#DCFCE7] px-3 py-2 text-sm font-bold text-[#166534]">
+          🎉 {message}
         </div>
       )}
       {error && (
-        <div role="alert" className="rounded-lg bg-[#FEE2E2] px-3 py-2 text-sm text-[#991B1B]">
-          {error}
+        <div role="alert" className="sticker-card flex items-center gap-2 bg-[#FEE2E2] px-3 py-2 text-sm font-bold text-[#991B1B]">
+          ⚠️ {error}
         </div>
       )}
 
       <form
         onSubmit={saveSettings}
-        className="space-y-4 rounded-2xl border border-[#E5E7EB] bg-[#FFFFFF] p-5 shadow-sm"
+        className="sticker-card space-y-4 p-5"
       >
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          <div>
-            <label htmlFor="s-name" className="mb-1 block text-xs text-[#64748B]">
-              Store Name
-            </label>
+          <Field id="s-name" label="Shop name" emoji="🏪" icon={Store}>
             <input
               id="s-name"
               required
               value={name}
               onChange={(e) => setName(e.target.value)}
-              className="min-h-[44px] w-full rounded-lg border border-[#E5E7EB] px-3 text-sm"
+              className={inputCls}
             />
-          </div>
-          <div>
-            <label htmlFor="s-currency" className="mb-1 block text-xs text-[#64748B]">
-              Currency (ISO 4217)
-            </label>
+          </Field>
+          <Field id="s-currency" label="Currency" emoji="💱" icon={Coins}>
             <input
               id="s-currency"
               required
               maxLength={3}
               value={currency}
               onChange={(e) => setCurrency(e.target.value.toUpperCase())}
-              className="min-h-[44px] w-full rounded-lg border border-[#E5E7EB] px-3 text-sm"
+              className={inputCls}
             />
-          </div>
-          <div>
-            <label htmlFor="s-tz" className="mb-1 block text-xs text-[#64748B]">
-              IANA Timezone
-            </label>
+          </Field>
+          <Field id="s-tz" label="Timezone" emoji="🌍" icon={Globe}>
             <input
               id="s-tz"
               required
               value={timezone}
               onChange={(e) => setTimezone(e.target.value)}
-              className="min-h-[44px] w-full rounded-lg border border-[#E5E7EB] px-3 text-sm"
+              className={inputCls}
             />
-          </div>
-          <div>
-            <label htmlFor="s-tax" className="mb-1 block text-xs text-[#64748B]">
-              Tax Rate (%)
-            </label>
+          </Field>
+          <Field id="s-tax" label="Tax %" emoji="🧾" icon={Percent}>
             <input
               id="s-tax"
               type="number"
@@ -229,13 +298,10 @@ export default function SettingsPage() {
               max="50"
               value={taxPercent}
               onChange={(e) => setTaxPercent(e.target.value)}
-              className="min-h-[44px] w-full rounded-lg border border-[#E5E7EB] px-3 text-sm"
+              className={inputCls}
             />
-          </div>
-          <div>
-            <label htmlFor="s-service" className="mb-1 block text-xs text-[#64748B]">
-              Service Charge (%)
-            </label>
+          </Field>
+          <Field id="s-service" label="Service %" emoji="🛎️" icon={BadgePercent}>
             <input
               id="s-service"
               type="number"
@@ -244,164 +310,167 @@ export default function SettingsPage() {
               max="50"
               value={servicePercent}
               onChange={(e) => setServicePercent(e.target.value)}
-              className="min-h-[44px] w-full rounded-lg border border-[#E5E7EB] px-3 text-sm"
+              className={inputCls}
             />
-          </div>
-          <div>
-            <label htmlFor="s-footer" className="mb-1 block text-xs text-[#64748B]">
-              Receipt Footer
-            </label>
+          </Field>
+          <Field id="s-footer" label="Receipt footer" emoji="🧾" icon={ReceiptText}>
             <input
               id="s-footer"
               value={receiptFooter}
               onChange={(e) => setReceiptFooter(e.target.value)}
-              className="min-h-[44px] w-full rounded-lg border border-[#E5E7EB] px-3 text-sm"
+              className={inputCls}
             />
-          </div>
+          </Field>
         </div>
 
-        <div className="flex flex-wrap gap-5 text-sm text-[#0F172A]">
-          <label className="flex items-center gap-2">
-            <input
-              type="checkbox"
-              checked={taxInclusive}
-              onChange={(e) => setTaxInclusive(e.target.checked)}
-            />
-            Tax-inclusive pricing
-          </label>
-          <label className="flex items-center gap-2">
-            <input
-              type="checkbox"
-              checked={discountBeforeTax}
-              onChange={(e) => setDiscountBeforeTax(e.target.checked)}
-            />
-            Apply discount before tax
-          </label>
-          <label className="flex items-center gap-2">
-            <input
-              type="checkbox"
-              checked={allowNegativeStock}
-              onChange={(e) => setAllowNegativeStock(e.target.checked)}
-            />
-            Allow negative stock
-          </label>
+        <div className="flex flex-wrap gap-x-6 gap-y-3">
+          <Toggle checked={taxInclusive} onChange={setTaxInclusive} label="Tax-inclusive" emoji="🏷️" />
+          <Toggle checked={discountBeforeTax} onChange={setDiscountBeforeTax} label="Discount before tax" emoji="✂️" />
+          <Toggle checked={allowNegativeStock} onChange={setAllowNegativeStock} label="Allow negative stock" emoji="📦" />
         </div>
 
         <button
           type="submit"
-          className="min-h-[44px] rounded-lg bg-[#2563EB] px-5 text-sm font-semibold text-[#FFFFFF]"
+          className="sticker-btn flex min-h-[52px] items-center gap-2 rounded-full bg-[#FFC531] px-6 text-base font-black text-[#26221F]"
         >
-          Save Settings
+          <Check className="h-5 w-5" aria-hidden="true" />
+          Save settings
         </button>
       </form>
 
       {hasCap("users:manage") && (
-        <section className="space-y-4 rounded-2xl border border-[#E5E7EB] bg-[#FFFFFF] p-5 shadow-sm">
-          <h2 className="text-base font-bold text-[#0F172A]">Staff Accounts</h2>
+        <section className="sticker-card space-y-4 p-5">
+          <h2 className="flex items-center gap-2 text-base font-black text-[#26221F]">
+            <span className="sticker-badge flex h-9 w-9 -rotate-3 items-center justify-center bg-[#FFC531]" aria-hidden="true">
+              <Users className="h-5 w-5" />
+            </span>
+            Crew 👥
+          </h2>
 
           {issuedTemp && (
             <div
               role="status"
-              className="rounded-lg border border-[#F59E0B] bg-[#FEF3C7] p-3 text-sm text-[#92400E]"
+              className="sticker-badge flex flex-wrap items-center gap-2 bg-[#FEF3C7] px-4 py-3 text-sm font-bold text-[#92400E]"
             >
-              One-time temporary password for <strong>{issuedTemp.username}</strong>:{" "}
-              <code className="rounded bg-[#FFFFFF] px-2 py-0.5 font-mono font-bold text-[#0F172A]">
+              🔑 Temp password for <strong>{issuedTemp.username}</strong>:
+              <code className="rounded-full border-2 border-[#26221F] bg-[#FFFFFF] px-2.5 py-0.5 font-mono font-black text-[#26221F]">
                 {issuedTemp.password}
-              </code>{" "}
-              (copy now; user must change it on login).
+              </code>
+              <span>(copy now, they must change it)</span>
             </div>
           )}
 
-          <form onSubmit={createUser} className="flex flex-wrap items-end gap-3">
+          <form onSubmit={createUser} className="flex flex-wrap items-end gap-2">
             <input
               required
-              placeholder="Username"
+              aria-label="Username"
+              placeholder="👤 Username"
               value={newUsername}
               onChange={(e) => setNewUsername(e.target.value)}
-              className="min-h-[44px] rounded-lg border border-[#E5E7EB] px-3 text-sm"
+              className={`${inputCls} w-44`}
             />
             <input
               required
-              placeholder="Display name"
+              aria-label="Display name"
+              placeholder="🏷️ Display name"
               value={newName}
               onChange={(e) => setNewName(e.target.value)}
-              className="min-h-[44px] rounded-lg border border-[#E5E7EB] px-3 text-sm"
+              className={`${inputCls} w-44`}
             />
             <select
+              aria-label="Role"
               value={newRole}
               onChange={(e) => setNewRole(e.target.value as UserRole)}
-              className="min-h-[44px] rounded-lg border border-[#E5E7EB] px-3 text-sm"
+              className={`${inputCls} w-44`}
             >
-              <option value="waiter">Waiter</option>
-              <option value="kitchen">Kitchen</option>
-              <option value="cashier">Cashier</option>
-              <option value="manager">Manager</option>
-              <option value="admin">Admin</option>
+              <option value="waiter">🍽️ Waiter</option>
+              <option value="kitchen">👨‍🍳 Kitchen</option>
+              <option value="cashier">💰 Cashier</option>
+              <option value="manager">🧑‍💼 Manager</option>
+              <option value="admin">👑 Admin</option>
             </select>
             <button
               type="submit"
-              className="min-h-[44px] rounded-lg bg-[#22C55E] px-4 text-sm font-semibold text-[#FFFFFF]"
+              className="sticker-btn flex min-h-[48px] items-center gap-1.5 rounded-full bg-[#149A4C] px-4 text-sm font-black text-[#FFFFFF]"
             >
-              Create User
+              <UserPlus className="h-5 w-5" aria-hidden="true" />
+              Add crew
             </button>
           </form>
 
-          <ul className="divide-y divide-[#E5E7EB] text-sm">
-            {users.map((u) => (
-              <li
-                key={u.id}
-                className="flex flex-wrap items-center justify-between gap-2 py-2.5"
-              >
-                <div>
-                  <span className="font-semibold text-[#0F172A]">{u.name}</span>{" "}
-                  <span className="text-xs text-[#64748B]">
-                    ({u.username} • {u.role}
-                    {u.forcePasswordChange ? " • temp password" : ""}
-                    {!u.active ? " • inactive" : ""})
-                  </span>
-                </div>
-                <div className="flex gap-2">
-                  <button
-                    type="button"
-                    onClick={() => void userAction(u, "reset_password")}
-                    className="min-h-[36px] rounded-lg bg-[#F3F4F6] px-3 text-xs font-semibold text-[#0F172A]"
-                  >
-                    Issue Temp Password
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() =>
-                      void userAction(u, u.active ? "deactivate" : "activate")
-                    }
-                    className={`min-h-[36px] rounded-lg px-3 text-xs font-semibold ${
-                      u.active
-                        ? "bg-[#FEE2E2] text-[#991B1B]"
-                        : "bg-[#DCFCE7] text-[#166534]"
-                    }`}
-                  >
-                    {u.active ? "Deactivate" : "Activate"}
-                  </button>
-                </div>
-              </li>
-            ))}
+          <ul className="space-y-2 text-sm">
+            {users.map((u) => {
+              const initials = u.name.split(/\s+/).map((w) => w[0]).slice(0, 2).join("").toUpperCase();
+              return (
+                <li
+                  key={u.id}
+                  className={`flex flex-wrap items-center justify-between gap-2 rounded-2xl border-2 border-[#26221F] px-3 py-2.5 ${u.active ? "bg-[#FFF6E9]" : "bg-[#FEE2E2] opacity-70"}`}
+                >
+                  <div className="flex items-center gap-2.5">
+                    <span className="sticker-badge flex h-10 w-10 -rotate-2 items-center justify-center bg-[#FFC531] text-sm font-black text-[#26221F]" aria-hidden="true">
+                      {initials}
+                    </span>
+                    <div>
+                      <div className="font-extrabold leading-tight text-[#26221F]">{u.name}</div>
+                      <div className="text-xs font-bold text-[#77675A]">
+                        {ROLE_EMOJI[u.role]} {u.username} · {u.role}
+                        {u.forcePasswordChange ? " · 🔑 temp" : ""}
+                        {!u.active ? " · 🚫 off" : ""}
+                      </div>
+                    </div>
+                  </div>
+                  <div className="flex gap-2">
+                    <button
+                      type="button"
+                      onClick={() => void userAction(u, "reset_password")}
+                      aria-label={`Issue temporary password for ${u.name}`}
+                      className="sticker-btn flex min-h-[40px] items-center gap-1 rounded-full bg-[#FFFFFF] px-3 text-xs font-extrabold text-[#26221F]"
+                    >
+                      <KeyRound className="h-4 w-4" aria-hidden="true" /> 🔑
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        void userAction(u, u.active ? "deactivate" : "activate")
+                      }
+                      aria-label={u.active ? `Deactivate ${u.name}` : `Activate ${u.name}`}
+                      className={`sticker-btn flex min-h-[40px] items-center gap-1 rounded-full px-3 text-xs font-extrabold text-[#FFFFFF] ${
+                        u.active ? "bg-[#EF4444]" : "bg-[#149A4C]"
+                      }`}
+                    >
+                      {u.active ? <Ban className="h-4 w-4" aria-hidden="true" /> : <Check className="h-4 w-4" aria-hidden="true" />}
+                      {u.active ? "Off" : "On"}
+                    </button>
+                  </div>
+                </li>
+              );
+            })}
           </ul>
         </section>
       )}
 
       {hasCap("audit:read") && events.length > 0 && (
-        <section className="rounded-2xl border border-[#E5E7EB] bg-[#FFFFFF] p-5 shadow-sm">
-          <h2 className="mb-3 text-base font-bold text-[#0F172A]">Recent Audit Events</h2>
-          <ul className="divide-y divide-[#E5E7EB] text-xs">
+        <section className="sticker-card p-5">
+          <h2 className="mb-3 flex items-center gap-2 text-base font-black text-[#26221F]">
+            <span className="sticker-badge flex h-9 w-9 rotate-3 items-center justify-center bg-[#DBEAFE]" aria-hidden="true">
+              <ScrollText className="h-5 w-5" />
+            </span>
+            Activity 📜
+          </h2>
+          <ul className="space-y-2 text-xs">
             {events.map((e) => (
-              <li key={e.id} className="flex flex-wrap justify-between gap-2 py-2">
-                <span>
-                  <strong className="text-[#0F172A]">{e.action}</strong>{" "}
-                  <span className="text-[#64748B]">
-                    by {e.actorRole} on {e.entityType}
-                    {e.reason ? ` — ${e.reason}` : ""}
+              <li
+                key={e.id}
+                className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border-2 border-[#26221F] bg-[#FFF6E9] px-3 py-2"
+              >
+                <span className="flex flex-wrap items-center gap-1.5 font-bold text-[#26221F]">
+                  <span className="sticker-badge bg-[#FFC531] px-2 py-0.5 font-black">{e.action}</span>
+                  <span className="text-[#77675A]">
+                    by {e.actorRole} · {e.entityType}
+                    {e.reason ? ` · „${e.reason}“` : ""}
                   </span>
                 </span>
-                <span className="text-[#64748B]">
+                <span className="font-bold text-[#77675A]">
                   {new Date(e.createdAt).toLocaleString()}
                 </span>
               </li>

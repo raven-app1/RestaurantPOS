@@ -2,18 +2,31 @@
 
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
-import { Printer, Search, X } from "lucide-react";
+import {
+  Armchair,
+  Banknote,
+  Bike,
+  ChefHat,
+  Clock,
+  Flame,
+  PauseCircle,
+  Play,
+  Plus,
+  Printer,
+  Search,
+  ShoppingBag,
+  Sparkles,
+  Undo2,
+  X,
+  XCircle,
+} from "lucide-react";
 import { useAppContext } from "@/components/Shell.tsx";
 import { PaymentModal, type RecordedPayment } from "@/components/PaymentModal.tsx";
 import { ReceiptPrint, type ReceiptData } from "@/components/ReceiptPrint.tsx";
+import { EmptyState, FoodSticker, KitchenPill, PageHead, PayPill } from "@/components/ui.tsx";
 import { createClientId } from "@/lib/offline-queue.ts";
 import { formatMoney } from "@/lib/money.ts";
-import {
-  PAYMENT_STATUS_LABEL,
-  STATUS_STYLE,
-  type KitchenStatus,
-  type PaymentStatus,
-} from "@/lib/status.ts";
+import type { KitchenStatus, PaymentStatus } from "@/lib/status.ts";
 
 interface OrderSummary {
   id: string;
@@ -39,6 +52,21 @@ interface OrderSummary {
     kitchenBatch: number;
   }>;
 }
+
+const STATUS_FILTERS: Array<{
+  value: string;
+  label: string;
+  emoji: string;
+  icon: React.ComponentType<{ className?: string }>;
+}> = [
+  { value: "", label: "All", emoji: "✨", icon: Sparkles },
+  { value: "new", label: "New", emoji: "🆕", icon: Sparkles },
+  { value: "preparing", label: "Cooking", emoji: "👨‍🍳", icon: ChefHat },
+  { value: "ready", label: "Ready", emoji: "🔔", icon: Flame },
+  { value: "served", label: "Served", emoji: "✓", icon: Play },
+  { value: "held", label: "Held", emoji: "⏸️", icon: PauseCircle },
+  { value: "cancelled", label: "Gone", emoji: "🚫", icon: XCircle },
+];
 
 export default function OrdersPage() {
   const { settings, ordersRev, onlineState, triggerSync, hasCap } = useAppContext();
@@ -177,123 +205,122 @@ export default function OrdersPage() {
 
   return (
     <div className="mx-auto max-w-6xl space-y-4 p-4">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 className="text-xl font-bold text-[#0F172A]">Recent Orders</h1>
-          <p className="text-xs text-[#64748B]">Cursor-paginated history (max 50/page)</p>
+      <PageHead emoji="🧾" title="Orders" hint="Tap a ticket 👇">
+        <div className="relative">
+          <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#77675A]" aria-hidden="true" />
+          <input
+            type="search"
+            aria-label="Search orders"
+            placeholder="🔍 #104 · T8"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            className="sticker-card min-h-[48px] w-44 rounded-full py-2 pl-10 pr-3 text-sm font-bold sm:w-52"
+          />
         </div>
-        <div className="flex flex-wrap items-center gap-2">
-          <div className="relative">
-            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#64748B]" />
-            <input
-              type="search"
-              placeholder="#104 or T8"
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              className="min-h-[44px] w-40 rounded-lg border border-[#E5E7EB] bg-[#FFFFFF] pl-9 pr-3 text-sm"
-            />
-          </div>
-          <select
-            aria-label="Filter status"
-            value={statusFilter}
-            onChange={(e) => setStatusFilter(e.target.value)}
-            className="min-h-[44px] rounded-lg border border-[#E5E7EB] bg-[#FFFFFF] px-3 text-sm"
-          >
-            <option value="">All statuses</option>
-            <option value="held">Held</option>
-            <option value="new">New</option>
-            <option value="preparing">Preparing</option>
-            <option value="ready">Ready</option>
-            <option value="served">Served</option>
-            <option value="cancelled">Cancelled</option>
-          </select>
-        </div>
+      </PageHead>
+
+      <div className="no-scrollbar flex gap-2 overflow-x-auto pb-1" role="group" aria-label="Filter by kitchen status">
+        {STATUS_FILTERS.map((f) => {
+          const Icon = f.icon;
+          const active = statusFilter === f.value;
+          return (
+            <button
+              key={f.value || "all"}
+              type="button"
+              aria-pressed={active}
+              onClick={() => setStatusFilter(f.value)}
+              className={`flex min-h-[42px] shrink-0 items-center gap-1.5 rounded-full border-2 px-3.5 text-xs font-extrabold ${
+                active
+                  ? "-rotate-1 border-[#26221F] bg-[#FFC531] text-[#26221F] shadow-[3px_3px_0_#26221F]"
+                  : "sticker-btn bg-[#FFFFFF] text-[#26221F]"
+              }`}
+            >
+              <span aria-hidden="true">{f.emoji}</span>
+              <Icon className="h-4 w-4" aria-hidden="true" />
+              {f.label}
+            </button>
+          );
+        })}
       </div>
 
       {notice && (
-        <div
-          role="alert"
-          className="rounded-lg bg-[#FEE2E2] px-3 py-2 text-sm text-[#991B1B]"
-        >
-          {notice}
+        <div role="alert" className="sticker-card flex items-center gap-2 bg-[#FEE2E2] px-3 py-2 text-sm font-bold text-[#991B1B]">
+          ⚠️ {notice}
         </div>
       )}
 
-      <div className="overflow-x-auto rounded-2xl border border-[#E5E7EB] bg-[#FFFFFF] shadow-sm">
-        <table className="w-full min-w-[600px] text-left text-sm">
-          <thead className="border-b border-[#E5E7EB] bg-[#F8FAFC] text-xs font-semibold uppercase text-[#64748B]">
-            <tr>
-              <th className="px-4 py-3">#</th>
-              <th className="px-4 py-3">Table / Type</th>
-              <th className="px-4 py-3">Total</th>
-              <th className="px-4 py-3">Kitchen</th>
-              <th className="px-4 py-3">Payment</th>
-              <th className="px-4 py-3 text-right">Actions</th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-[#E5E7EB]">
-            {loading ? (
-              <tr>
-                <td colSpan={6} className="px-4 py-8 text-center text-[#64748B]">
-                  Loading orders...
-                </td>
-              </tr>
-            ) : orders.length === 0 ? (
-              <tr>
-                <td colSpan={6} className="px-4 py-8 text-center text-[#64748B]">
-                  No orders found.
-                </td>
-              </tr>
-            ) : (
-              orders.map((order) => {
-                const badge = STATUS_STYLE[order.kitchenStatus];
-                return (
-                  <tr key={order.id} className="hover:bg-[#F8FAFC]">
-                    <td className="px-4 py-3 font-bold text-[#0F172A]">
-                      #{order.orderNumber}
-                    </td>
-                    <td className="px-4 py-3 text-[#0F172A]">
-                      {order.tableCode ?? order.type.replace("_", " ")}
-                    </td>
-                    <td className="px-4 py-3 font-semibold text-[#0F172A]">
-                      {formatMoney(order.totalCents, settings.currency)}
-                    </td>
-                    <td className="px-4 py-3">
-                      <span
-                        className="inline-block rounded-full px-2.5 py-0.5 text-xs font-semibold"
-                        style={{ backgroundColor: badge.bgHex, color: badge.textHex }}
-                      >
-                        {badge.label}
-                      </span>
-                    </td>
-                    <td className="px-4 py-3 text-xs font-medium text-[#64748B]">
-                      {PAYMENT_STATUS_LABEL[order.paymentStatus]}
-                    </td>
-                    <td className="px-4 py-3 text-right">
-                      <button
-                        type="button"
-                        onClick={() => void openDetail(order)}
-                        className="min-h-[36px] rounded-lg bg-[#F3F4F6] px-3 text-xs font-semibold text-[#0F172A]"
-                      >
-                        View
-                      </button>
-                    </td>
-                  </tr>
-                );
-              })
-            )}
-          </tbody>
-        </table>
-      </div>
+      {loading ? (
+        <div className="sticker-card">
+          <EmptyState emoji="🧾" title="Loading orders…" />
+        </div>
+      ) : orders.length === 0 ? (
+        <div className="sticker-card">
+          <EmptyState emoji="🕳️" title="No orders here" hint="Try another search or filter" />
+        </div>
+      ) : (
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          {orders.map((order) => {
+            const TypeIcon =
+              order.type === "delivery" ? Bike : order.type === "takeaway" ? ShoppingBag : Armchair;
+            const itemCount = order.items.reduce((s, i) => s + i.qty, 0);
+            return (
+              <button
+                key={order.id}
+                type="button"
+                onClick={() => void openDetail(order)}
+                aria-label={`Order ${order.orderNumber}, ${order.tableCode ?? order.type}, ${formatMoney(order.totalCents, settings.currency)}`}
+                className="sticker-tile pop-in rounded-3xl bg-[#FFFFFF] p-4 text-left"
+              >
+                <div className="flex items-start justify-between gap-2">
+                  <span className="sticker-badge -rotate-2 bg-[#26221F] px-2.5 py-1 text-lg font-black text-[#FFC531]">
+                    #{order.orderNumber}
+                  </span>
+                  <span className="flex flex-col items-end gap-1.5">
+                    <KitchenPill status={order.kitchenStatus} />
+                    <PayPill status={order.paymentStatus} />
+                  </span>
+                </div>
+
+                <div className="mt-3 flex items-center gap-2 text-sm font-extrabold text-[#26221F]">
+                  <TypeIcon className="h-4 w-4 text-[#E8501E]" aria-hidden="true" />
+                  {order.tableCode ?? order.type.replace("_", " ")}
+                  <span className="ml-auto flex items-center gap-1 text-xs font-bold text-[#77675A]">
+                    <Clock className="h-3.5 w-3.5" aria-hidden="true" />
+                    {new Date(order.createdAt).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}
+                  </span>
+                </div>
+
+                <div className="mt-2 flex items-center gap-1" aria-hidden="true">
+                  {order.items.slice(0, 5).map((item, i) => (
+                    <FoodSticker key={i} name={item.name} className="text-2xl" />
+                  ))}
+                  {order.items.length > 5 && (
+                    <span className="text-xs font-black text-[#77675A]">+{order.items.length - 5}</span>
+                  )}
+                </div>
+
+                <div className="mt-3 flex items-center justify-between border-t-2 border-dashed border-[#EBD9BE] pt-3">
+                  <span className="text-xs font-bold text-[#77675A]">
+                    🍽️ ×{itemCount}
+                  </span>
+                  <span className="sticker-badge bg-[#FFC531] px-2.5 py-1 text-base font-black text-[#26221F]">
+                    {formatMoney(order.totalCents, settings.currency)}
+                  </span>
+                </div>
+              </button>
+            );
+          })}
+        </div>
+      )}
 
       {nextCursor && (
         <div className="text-center">
           <button
             type="button"
             onClick={() => void loadOrders(nextCursor, true)}
-            className="min-h-[44px] rounded-lg border border-[#E5E7EB] bg-[#FFFFFF] px-5 text-sm font-semibold text-[#0F172A]"
+            className="sticker-btn min-h-[48px] rounded-full bg-[#FFC531] px-6 text-sm font-black text-[#26221F]"
           >
-            Load More
+            ➕ More orders
           </button>
         </div>
       )}
@@ -304,51 +331,63 @@ export default function OrdersPage() {
           role="dialog"
           aria-modal="true"
           aria-labelledby="order-detail-title"
-          className="fixed inset-0 z-50 flex items-center justify-center bg-[#0F172A]/60 p-4"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#26221F]/60 p-4"
         >
-          <div className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-2xl border border-[#E5E7EB] bg-[#FFFFFF] p-5 shadow-xl">
+          <div className="sticker-card pop-in max-h-[90vh] w-full max-w-lg overflow-y-auto p-5">
             <div className="flex items-start justify-between gap-2">
               <div>
-                <h2 id="order-detail-title" className="text-lg font-bold text-[#0F172A]">
-                  Order #{selected.orderNumber}
-                </h2>
-                <p className="text-xs text-[#64748B]">
-                  {selected.tableCode ? `Table ${selected.tableCode}` : selected.type} •{" "}
-                  {new Date(selected.createdAt).toLocaleString()}
+                <div className="flex flex-wrap items-center gap-2">
+                  <h2 id="order-detail-title" className="sticker-badge -rotate-2 bg-[#26221F] px-2.5 py-1 text-lg font-black text-[#FFC531]">
+                    #{selected.orderNumber}
+                  </h2>
+                  <KitchenPill status={selected.kitchenStatus} />
+                  <PayPill status={selected.paymentStatus} />
+                </div>
+                <p className="mt-2 flex items-center gap-1.5 text-xs font-bold text-[#77675A]">
+                  <Armchair className="h-3.5 w-3.5" aria-hidden="true" />
+                  {selected.tableCode ? `Table ${selected.tableCode}` : selected.type.replace("_", " ")}
+                  · {new Date(selected.createdAt).toLocaleString()}
                 </p>
               </div>
               <button
                 type="button"
                 aria-label="Close order details"
                 onClick={() => setSelected(null)}
-                className="flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg text-[#64748B]"
+                className="sticker-btn flex min-h-[40px] min-w-[40px] items-center justify-center rounded-full bg-[#FFFFFF] text-[#26221F]"
               >
                 <X className="h-5 w-5" />
               </button>
             </div>
 
-            <ul className="mt-4 divide-y divide-[#E5E7EB] rounded-lg border border-[#E5E7EB] text-sm">
+            <ul className="mt-4 space-y-2">
               {selected.items.map((item, idx) => (
-                <li key={idx} className="flex justify-between px-3 py-2">
-                  <div>
-                    <span className="font-medium">
-                      {item.qty}x {item.name}
-                    </span>
-                    {item.kitchenBatch > 1 && (
-                      <span className="ml-2 rounded bg-[#DBEAFE] px-1.5 py-0.5 text-[10px] font-semibold text-[#1D4ED8]">
-                        Batch {item.kitchenBatch}
+                <li
+                  key={idx}
+                  className="flex items-center justify-between gap-3 rounded-2xl border-2 border-[#26221F] bg-[#FFF6E9] px-3 py-2"
+                >
+                  <div className="flex min-w-0 items-center gap-2">
+                    <FoodSticker name={item.name} className="text-2xl" />
+                    <div className="min-w-0">
+                      <span className="text-sm font-extrabold text-[#26221F]">
+                        <span className="sticker-badge mr-1.5 bg-[#FFC531] px-1.5 py-0.5 text-xs font-black">{item.qty}×</span>
+                        {item.name}
                       </span>
-                    )}
-                    {item.modifiers.length > 0 && (
-                      <div className="text-xs text-[#64748B]">
-                        {item.modifiers.map((m) => m.name).join(", ")}
-                      </div>
-                    )}
-                    {item.note && (
-                      <div className="text-xs text-[#9A3412]">Note: {item.note}</div>
-                    )}
+                      {item.kitchenBatch > 1 && (
+                        <span className="sticker-badge ml-1.5 bg-[#DBEAFE] px-1.5 py-0.5 text-[10px] font-black text-[#C2410C]">
+                          🔁{item.kitchenBatch}
+                        </span>
+                      )}
+                      {item.modifiers.length > 0 && (
+                        <div className="text-xs font-medium text-[#77675A]">
+                          + {item.modifiers.map((m) => m.name).join(", ")}
+                        </div>
+                      )}
+                      {item.note && (
+                        <div className="text-xs font-bold text-[#9A3412]">📝 {item.note}</div>
+                      )}
+                    </div>
                   </div>
-                  <span className="font-semibold">
+                  <span className="shrink-0 text-sm font-black text-[#26221F]">
                     {formatMoney(
                       (item.unitPriceCents +
                         item.modifiers.reduce((s, m) => s + m.priceDeltaCents, 0)) *
@@ -360,15 +399,15 @@ export default function OrdersPage() {
               ))}
             </ul>
 
-            <div className="mt-3 space-y-1 text-sm">
-              <div className="flex justify-between text-[#64748B]">
-                <span>Total</span>
-                <span className="font-bold text-[#0F172A]">
+            <div className="mt-3 space-y-1 text-sm font-bold">
+              <div className="flex items-center justify-between text-[#77675A]">
+                <span>💰 Total</span>
+                <span className="sticker-badge bg-[#FFC531] px-2.5 py-1 font-black text-[#26221F]">
                   {formatMoney(selected.totalCents, settings.currency)}
                 </span>
               </div>
-              <div className="flex justify-between text-[#64748B]">
-                <span>Paid</span>
+              <div className="flex justify-between text-[#77675A]">
+                <span>✓ Paid</span>
                 <span>{formatMoney(selected.paidCents, settings.currency)}</span>
               </div>
             </div>
@@ -378,9 +417,9 @@ export default function OrdersPage() {
                 <button
                   type="button"
                   onClick={() => void updateStatus(selected.id, "new")}
-                  className="min-h-[44px] rounded-lg bg-[#2563EB] px-4 text-sm font-semibold text-[#FFFFFF]"
+                  className="sticker-btn flex min-h-[48px] items-center gap-2 rounded-full bg-[#E8501E] px-4 text-sm font-black text-[#FFFFFF]"
                 >
-                  Fire to Kitchen
+                  <Flame className="h-4 w-4" aria-hidden="true" /> Fire 🔥
                 </button>
               )}
               {selected.kitchenStatus !== "cancelled" &&
@@ -388,9 +427,9 @@ export default function OrdersPage() {
                 hasCap("orders:create") && (
                   <Link
                     href={`/pos?orderId=${selected.id}`}
-                    className="inline-flex min-h-[44px] items-center rounded-lg bg-[#F3F4F6] px-4 text-sm font-semibold text-[#0F172A]"
+                    className="sticker-btn inline-flex min-h-[48px] items-center gap-2 rounded-full bg-[#FFFFFF] px-4 text-sm font-extrabold text-[#26221F]"
                   >
-                    Add Round-2
+                    <Plus className="h-4 w-4" aria-hidden="true" /> Round-2
                   </Link>
                 )}
               {selected.kitchenStatus !== "cancelled" &&
@@ -402,42 +441,51 @@ export default function OrdersPage() {
                   <button
                     type="button"
                     onClick={() => setPayOpen(true)}
-                    className="min-h-[44px] rounded-lg bg-[#22C55E] px-4 text-sm font-semibold text-[#FFFFFF]"
+                    className="sticker-btn flex min-h-[48px] items-center gap-2 rounded-full bg-[#149A4C] px-4 text-sm font-black text-[#FFFFFF]"
                   >
-                    Collect Payment
+                    <Banknote className="h-4 w-4" aria-hidden="true" /> Pay 💰
                   </button>
                 )}
               <button
                 type="button"
                 onClick={() => printOrder(selected)}
-                className="flex min-h-[44px] items-center gap-1.5 rounded-lg border border-[#E5E7EB] px-4 text-sm font-semibold text-[#0F172A]"
+                className="sticker-btn flex min-h-[48px] items-center gap-2 rounded-full bg-[#FFFFFF] px-4 text-sm font-extrabold text-[#26221F]"
               >
-                <Printer className="h-4 w-4" />
-                Print
+                <Printer className="h-4 w-4" aria-hidden="true" /> 🖨️
               </button>
             </div>
+
+            {notice && (
+              <div role="alert" className="sticker-badge mt-3 bg-[#FEE2E2] px-3 py-2 text-xs font-bold text-[#991B1B]">
+                ⚠️ {notice}
+              </div>
+            )}
 
             {selected.kitchenStatus !== "cancelled" &&
               selected.kitchenStatus !== "served" &&
               hasCap("orders:void") && (
-                <div className="mt-4 space-y-2 rounded-lg border border-[#FEE2E2] bg-[#FEF2F2] p-3">
-                  <div className="text-xs font-semibold text-[#991B1B]">Cancel Order</div>
+                <div className="mt-4 space-y-2 rounded-2xl border-2 border-[#EF4444] bg-[#FEF2F2] p-3 shadow-[3px_3px_0_#EF4444]">
+                  <div className="flex items-center gap-1.5 text-xs font-black text-[#991B1B]">
+                    <XCircle className="h-4 w-4" aria-hidden="true" /> Cancel order 🚫
+                  </div>
                   <input
                     type="text"
-                    placeholder="Reason for cancellation"
+                    aria-label="Reason for cancellation"
+                    placeholder="Why? (e.g. customer left)"
                     value={cancelReason}
                     onChange={(e) => setCancelReason(e.target.value)}
-                    className="min-h-[40px] w-full rounded border border-[#E5E7EB] bg-[#FFFFFF] px-2.5 text-xs"
+                    className="min-h-[40px] w-full rounded-full border-2 border-[#26221F] bg-[#FFFFFF] px-3 text-xs font-bold"
                   />
                   {selected.kitchenStatus !== "new" &&
                     selected.kitchenStatus !== "held" && (
-                      <label className="flex items-center gap-2 text-xs text-[#0F172A]">
+                      <label className="flex items-center gap-2 text-xs font-bold text-[#26221F]">
                         <input
                           type="checkbox"
                           checked={cancelRestock}
                           onChange={(e) => setCancelRestock(e.target.checked)}
+                          className="h-4 w-4 accent-[#E8501E]"
                         />
-                        Restock ingredients instead of logging waste
+                        ♻️ Restock instead of waste
                       </label>
                     )}
                   <button
@@ -450,34 +498,34 @@ export default function OrdersPage() {
                         cancelRestock
                       )
                     }
-                    className="min-h-[40px] rounded-lg bg-[#EF4444] px-3 text-xs font-semibold text-[#FFFFFF]"
+                    className="sticker-btn min-h-[40px] rounded-full bg-[#EF4444] px-4 text-xs font-black text-[#FFFFFF]"
                   >
-                    Confirm Cancel
+                    🚫 Confirm cancel
                   </button>
                 </div>
               )}
 
             {payments.length > 0 && (
-              <div className="mt-4 space-y-2 border-t border-[#E5E7EB] pt-3">
-                <div className="text-xs font-semibold uppercase text-[#64748B]">
-                  Payments Ledger
-                </div>
+              <div className="mt-4 space-y-2 border-t-2 border-dashed border-[#EBD9BE] pt-3">
+                <div className="text-xs font-black uppercase text-[#77675A]">🧾 Payments</div>
                 {hasCap("payments:refund") && (
-                  <div className="space-y-1.5 rounded-lg bg-[#F8FAFC] p-2.5 text-xs">
+                  <div className="space-y-1.5 rounded-2xl bg-[#FFF6E9] p-2.5 text-xs">
                     <input
                       type="text"
-                      placeholder="Refund reason (required for refund)"
+                      aria-label="Refund reason"
+                      placeholder="↩️ Refund reason (required)"
                       value={refundReason}
                       onChange={(e) => setRefundReason(e.target.value)}
-                      className="min-h-[38px] w-full rounded border border-[#E5E7EB] bg-[#FFFFFF] px-2.5"
+                      className="min-h-[38px] w-full rounded-full border-2 border-[#26221F] bg-[#FFFFFF] px-3 font-bold"
                     />
-                    <label className="flex items-center gap-2">
+                    <label className="flex items-center gap-2 font-bold">
                       <input
                         type="checkbox"
                         checked={refundRestock}
                         onChange={(e) => setRefundRestock(e.target.checked)}
+                        className="h-4 w-4 accent-[#E8501E]"
                       />
-                      Restock returned ingredients (default logs waste)
+                      ♻️ Restock returned items
                     </label>
                   </div>
                 )}
@@ -486,20 +534,17 @@ export default function OrdersPage() {
                   return (
                     <div
                       key={p.id}
-                      className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[#E5E7EB] px-3 py-2 text-xs"
+                      className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border-2 border-[#26221F] bg-[#FFFFFF] px-3 py-2 text-xs font-bold"
                     >
-                      <div>
-                        <span className="font-semibold uppercase">
-                          {p.type === "refund" ? "Refund " : ""}
-                          {p.method}
-                        </span>{" "}
+                      <div className="flex items-center gap-1.5">
+                        <span className="uppercase">{p.method}</span>
                         <span>
-                          {p.type === "refund" ? "-" : ""}
+                          {p.type === "refund" ? "↩️ -" : ""}
                           {formatMoney(p.amountCents, settings.currency)}
                         </span>
                         {p.refundedCents > 0 && (
-                          <span className="ml-2 text-[#991B1B]">
-                            (Refunded {formatMoney(p.refundedCents, settings.currency)})
+                          <span className="text-[#991B1B]">
+                            (↩️ {formatMoney(p.refundedCents, settings.currency)})
                           </span>
                         )}
                       </div>
@@ -509,9 +554,10 @@ export default function OrdersPage() {
                           <button
                             type="button"
                             onClick={() => void issueRefund(p)}
-                            className="min-h-[34px] rounded bg-[#FEE2E2] px-2.5 font-semibold text-[#991B1B]"
+                            className="sticker-btn flex min-h-[36px] items-center gap-1 rounded-full bg-[#FEE2E2] px-3 font-black text-[#991B1B]"
                           >
-                            Refund {formatMoney(refundable, settings.currency)}
+                            <Undo2 className="h-3.5 w-3.5" aria-hidden="true" />
+                            {formatMoney(refundable, settings.currency)}
                           </button>
                         )}
                     </div>
