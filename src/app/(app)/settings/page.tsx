@@ -39,15 +39,15 @@ interface AuditRow {
 }
 
 const ROLE_EMOJI: Record<UserRole, string> = {
-  waiter: "🍽️",
-  kitchen: "👨‍🍳",
-  cashier: "💰",
-  manager: "🧑‍💼",
-  admin: "👑",
+  waiter: "",
+  kitchen: "",
+  cashier: "",
+  manager: "",
+  admin: "",
 };
 
 const inputCls =
-  "min-h-[48px] w-full rounded-full border-2 border-[#26221F] bg-[#FFFFFF] px-4 text-sm font-bold text-[#26221F]";
+  "min-h-[48px] w-full rounded-full border-2 border-[#1C1917] bg-[#FFFFFF] px-4 text-sm font-bold text-[#1C1917]";
 
 function Field({
   id,
@@ -64,9 +64,9 @@ function Field({
 }) {
   return (
     <div>
-      <label htmlFor={id} className="mb-1 flex items-center gap-1.5 text-xs font-black text-[#77675A]">
+      <label htmlFor={id} className="mb-1 flex items-center gap-1.5 text-xs font-black text-[#78716C]">
         <span aria-hidden="true">{emoji}</span>
-        <Icon className="h-3.5 w-3.5 text-[#E8501E]" aria-hidden="true" />
+        <Icon className="h-3.5 w-3.5 text-[#8C4A2F]" aria-hidden="true" />
         {label}
       </label>
       {children}
@@ -86,7 +86,7 @@ function Toggle({
   emoji: string;
 }) {
   return (
-    <label className="flex cursor-pointer items-center gap-2.5 text-sm font-extrabold text-[#26221F]">
+    <label className="flex cursor-pointer items-center gap-2.5 text-sm font-extrabold text-[#1C1917]">
       <input
         type="checkbox"
         checked={checked}
@@ -96,11 +96,11 @@ function Toggle({
       <span
         aria-hidden="true"
         className={`sticker-badge flex h-8 w-14 shrink-0 items-center rounded-full px-1 transition ${
-          checked ? "justify-end bg-[#149A4C]" : "justify-start bg-[#FFEDCB]"
+          checked ? "justify-end bg-[#3F7A52]" : "justify-start bg-[#F3EEE3]"
         }`}
       >
-        <span className="flex h-5 w-5 items-center justify-center rounded-full border-2 border-[#26221F] bg-[#FFFFFF] text-[10px] font-black">
-          {checked ? "✓" : "•"}
+        <span className="flex h-5 w-5 items-center justify-center rounded-full border-2 border-[#1C1917] bg-[#FFFFFF] text-[10px] font-black">
+          {checked ? "" : "•"}
         </span>
       </span>
       <span aria-hidden="true">{emoji}</span>
@@ -243,16 +243,16 @@ export default function SettingsPage() {
 
   return (
     <div className="mx-auto max-w-5xl space-y-6 p-4">
-      <PageHead emoji="⚙️" title="Settings" hint="Shop rules & crew 👇" />
+      <PageHead emoji="" title="Settings" hint="Shop rules & crew " />
 
       {message && (
         <div role="status" className="sticker-card flex items-center gap-2 bg-[#DCFCE7] px-3 py-2 text-sm font-bold text-[#166534]">
-          🎉 {message}
+           {message}
         </div>
       )}
       {error && (
         <div role="alert" className="sticker-card flex items-center gap-2 bg-[#FEE2E2] px-3 py-2 text-sm font-bold text-[#991B1B]">
-          ⚠️ {error}
+           {error}
         </div>
       )}
 
@@ -261,7 +261,7 @@ export default function SettingsPage() {
         className="sticker-card space-y-4 p-5"
       >
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          <Field id="s-name" label="Shop name" emoji="🏪" icon={Store}>
+          <Field id="s-name" label="Shop name" emoji="" icon={Store}>
             <input
               id="s-name"
               required
@@ -270,7 +270,7 @@ export default function SettingsPage() {
               className={inputCls}
             />
           </Field>
-          <Field id="s-currency" label="Currency" emoji="💱" icon={Coins}>
+          <Field id="s-currency" label="Currency" emoji="" icon={Coins}>
             <input
               id="s-currency"
               required
@@ -280,7 +280,7 @@ export default function SettingsPage() {
               className={inputCls}
             />
           </Field>
-          <Field id="s-tz" label="Timezone" emoji="🌍" icon={Globe}>
+          <Field id="s-tz" label="Timezone" emoji="" icon={Globe}>
             <input
               id="s-tz"
               required
@@ -289,7 +289,7 @@ export default function SettingsPage() {
               className={inputCls}
             />
           </Field>
-          <Field id="s-tax" label="Tax %" emoji="🧾" icon={Percent}>
+          <Field id="s-tax" label="Tax %" emoji="" icon={Percent}>
             <input
               id="s-tax"
               type="number"
@@ -301,7 +301,7 @@ export default function SettingsPage() {
               className={inputCls}
             />
           </Field>
-          <Field id="s-service" label="Service %" emoji="🛎️" icon={BadgePercent}>
+          <Field id="s-service" label="Service %" emoji="" icon={BadgePercent}>
             <input
               id="s-service"
               type="number"
@@ -313,7 +313,7 @@ export default function SettingsPage() {
               className={inputCls}
             />
           </Field>
-          <Field id="s-footer" label="Receipt footer" emoji="🧾" icon={ReceiptText}>
+          <Field id="s-footer" label="Receipt footer" emoji="" icon={ReceiptText}>
             <input
               id="s-footer"
               value={receiptFooter}
@@ -324,14 +324,14 @@ export default function SettingsPage() {
         </div>
 
         <div className="flex flex-wrap gap-x-6 gap-y-3">
-          <Toggle checked={taxInclusive} onChange={setTaxInclusive} label="Tax-inclusive" emoji="🏷️" />
-          <Toggle checked={discountBeforeTax} onChange={setDiscountBeforeTax} label="Discount before tax" emoji="✂️" />
-          <Toggle checked={allowNegativeStock} onChange={setAllowNegativeStock} label="Allow negative stock" emoji="📦" />
+          <Toggle checked={taxInclusive} onChange={setTaxInclusive} label="Tax-inclusive" emoji="" />
+          <Toggle checked={discountBeforeTax} onChange={setDiscountBeforeTax} label="Discount before tax" emoji="" />
+          <Toggle checked={allowNegativeStock} onChange={setAllowNegativeStock} label="Allow negative stock" emoji="" />
         </div>
 
         <button
           type="submit"
-          className="sticker-btn flex min-h-[52px] items-center gap-2 rounded-full bg-[#FFC531] px-6 text-base font-black text-[#26221F]"
+          className="sticker-btn flex min-h-[52px] items-center gap-2 rounded-full bg-[#B08D57] px-6 text-base font-black text-[#1C1917]"
         >
           <Check className="h-5 w-5" aria-hidden="true" />
           Save settings
@@ -340,11 +340,11 @@ export default function SettingsPage() {
 
       {hasCap("users:manage") && (
         <section className="sticker-card space-y-4 p-5">
-          <h2 className="flex items-center gap-2 text-base font-black text-[#26221F]">
-            <span className="sticker-badge flex h-9 w-9 -rotate-3 items-center justify-center bg-[#FFC531]" aria-hidden="true">
+          <h2 className="flex items-center gap-2 text-base font-black text-[#1C1917]">
+            <span className="sticker-badge flex h-9 w-9 items-center justify-center bg-[#B08D57]" aria-hidden="true">
               <Users className="h-5 w-5" />
             </span>
-            Crew 👥
+            Crew 
           </h2>
 
           {issuedTemp && (
@@ -352,8 +352,8 @@ export default function SettingsPage() {
               role="status"
               className="sticker-badge flex flex-wrap items-center gap-2 bg-[#FEF3C7] px-4 py-3 text-sm font-bold text-[#92400E]"
             >
-              🔑 Temp password for <strong>{issuedTemp.username}</strong>:
-              <code className="rounded-full border-2 border-[#26221F] bg-[#FFFFFF] px-2.5 py-0.5 font-mono font-black text-[#26221F]">
+               Temp password for <strong>{issuedTemp.username}</strong>:
+              <code className="rounded-full border-2 border-[#1C1917] bg-[#FFFFFF] px-2.5 py-0.5 font-mono font-black text-[#1C1917]">
                 {issuedTemp.password}
               </code>
               <span>(copy now, they must change it)</span>
@@ -364,7 +364,7 @@ export default function SettingsPage() {
             <input
               required
               aria-label="Username"
-              placeholder="👤 Username"
+              placeholder=" Username"
               value={newUsername}
               onChange={(e) => setNewUsername(e.target.value)}
               className={`${inputCls} w-44`}
@@ -372,7 +372,7 @@ export default function SettingsPage() {
             <input
               required
               aria-label="Display name"
-              placeholder="🏷️ Display name"
+              placeholder=" Display name"
               value={newName}
               onChange={(e) => setNewName(e.target.value)}
               className={`${inputCls} w-44`}
@@ -383,15 +383,15 @@ export default function SettingsPage() {
               onChange={(e) => setNewRole(e.target.value as UserRole)}
               className={`${inputCls} w-44`}
             >
-              <option value="waiter">🍽️ Waiter</option>
-              <option value="kitchen">👨‍🍳 Kitchen</option>
-              <option value="cashier">💰 Cashier</option>
-              <option value="manager">🧑‍💼 Manager</option>
-              <option value="admin">👑 Admin</option>
+              <option value="waiter"> Waiter</option>
+              <option value="kitchen"> Kitchen</option>
+              <option value="cashier"> Cashier</option>
+              <option value="manager"> Manager</option>
+              <option value="admin"> Admin</option>
             </select>
             <button
               type="submit"
-              className="sticker-btn flex min-h-[48px] items-center gap-1.5 rounded-full bg-[#149A4C] px-4 text-sm font-black text-[#FFFFFF]"
+              className="sticker-btn flex min-h-[48px] items-center gap-1.5 rounded-full bg-[#3F7A52] px-4 text-sm font-black text-[#FFFFFF]"
             >
               <UserPlus className="h-5 w-5" aria-hidden="true" />
               Add crew
@@ -404,18 +404,18 @@ export default function SettingsPage() {
               return (
                 <li
                   key={u.id}
-                  className={`flex flex-wrap items-center justify-between gap-2 rounded-2xl border-2 border-[#26221F] px-3 py-2.5 ${u.active ? "bg-[#FFF6E9]" : "bg-[#FEE2E2] opacity-70"}`}
+                  className={`flex flex-wrap items-center justify-between gap-2 rounded-2xl border-2 border-[#1C1917] px-3 py-2.5 ${u.active ? "bg-[#FAF7F2]" : "bg-[#FEE2E2] opacity-70"}`}
                 >
                   <div className="flex items-center gap-2.5">
-                    <span className="sticker-badge flex h-10 w-10 -rotate-2 items-center justify-center bg-[#FFC531] text-sm font-black text-[#26221F]" aria-hidden="true">
+                    <span className="sticker-badge flex h-10 w-10 items-center justify-center bg-[#B08D57] text-sm font-black text-[#1C1917]" aria-hidden="true">
                       {initials}
                     </span>
                     <div>
-                      <div className="font-extrabold leading-tight text-[#26221F]">{u.name}</div>
-                      <div className="text-xs font-bold text-[#77675A]">
+                      <div className="font-extrabold leading-tight text-[#1C1917]">{u.name}</div>
+                      <div className="text-xs font-bold text-[#78716C]">
                         {ROLE_EMOJI[u.role]} {u.username} · {u.role}
-                        {u.forcePasswordChange ? " · 🔑 temp" : ""}
-                        {!u.active ? " · 🚫 off" : ""}
+                        {u.forcePasswordChange ? " ·  temp" : ""}
+                        {!u.active ? " ·  off" : ""}
                       </div>
                     </div>
                   </div>
@@ -424,9 +424,9 @@ export default function SettingsPage() {
                       type="button"
                       onClick={() => void userAction(u, "reset_password")}
                       aria-label={`Issue temporary password for ${u.name}`}
-                      className="sticker-btn flex min-h-[40px] items-center gap-1 rounded-full bg-[#FFFFFF] px-3 text-xs font-extrabold text-[#26221F]"
+                      className="sticker-btn flex min-h-[40px] items-center gap-1 rounded-full bg-[#FFFFFF] px-3 text-xs font-extrabold text-[#1C1917]"
                     >
-                      <KeyRound className="h-4 w-4" aria-hidden="true" /> 🔑
+                      <KeyRound className="h-4 w-4" aria-hidden="true" /> 
                     </button>
                     <button
                       type="button"
@@ -435,7 +435,7 @@ export default function SettingsPage() {
                       }
                       aria-label={u.active ? `Deactivate ${u.name}` : `Activate ${u.name}`}
                       className={`sticker-btn flex min-h-[40px] items-center gap-1 rounded-full px-3 text-xs font-extrabold text-[#FFFFFF] ${
-                        u.active ? "bg-[#EF4444]" : "bg-[#149A4C]"
+                        u.active ? "bg-[#EF4444]" : "bg-[#3F7A52]"
                       }`}
                     >
                       {u.active ? <Ban className="h-4 w-4" aria-hidden="true" /> : <Check className="h-4 w-4" aria-hidden="true" />}
@@ -451,26 +451,26 @@ export default function SettingsPage() {
 
       {hasCap("audit:read") && events.length > 0 && (
         <section className="sticker-card p-5">
-          <h2 className="mb-3 flex items-center gap-2 text-base font-black text-[#26221F]">
-            <span className="sticker-badge flex h-9 w-9 rotate-3 items-center justify-center bg-[#DBEAFE]" aria-hidden="true">
+          <h2 className="mb-3 flex items-center gap-2 text-base font-black text-[#1C1917]">
+            <span className="sticker-badge flex h-9 w-9 items-center justify-center bg-[#DBEAFE]" aria-hidden="true">
               <ScrollText className="h-5 w-5" />
             </span>
-            Activity 📜
+            Activity 
           </h2>
           <ul className="space-y-2 text-xs">
             {events.map((e) => (
               <li
                 key={e.id}
-                className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border-2 border-[#26221F] bg-[#FFF6E9] px-3 py-2"
+                className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border-2 border-[#1C1917] bg-[#FAF7F2] px-3 py-2"
               >
-                <span className="flex flex-wrap items-center gap-1.5 font-bold text-[#26221F]">
-                  <span className="sticker-badge bg-[#FFC531] px-2 py-0.5 font-black">{e.action}</span>
-                  <span className="text-[#77675A]">
+                <span className="flex flex-wrap items-center gap-1.5 font-bold text-[#1C1917]">
+                  <span className="sticker-badge bg-[#B08D57] px-2 py-0.5 font-black">{e.action}</span>
+                  <span className="text-[#78716C]">
                     by {e.actorRole} · {e.entityType}
-                    {e.reason ? ` · „${e.reason}“` : ""}
+                    {e.reason ? ` · "${e.reason}"` : ""}
                   </span>
                 </span>
-                <span className="font-bold text-[#77675A]">
+                <span className="font-bold text-[#78716C]">
                   {new Date(e.createdAt).toLocaleString()}
                 </span>
               </li>

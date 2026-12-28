@@ -171,15 +171,15 @@ export function KdsBoard() {
     <div className="mx-auto max-w-6xl space-y-4 p-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3">
-          <span className="sticker-badge flex h-12 w-12 -rotate-3 items-center justify-center bg-[#E8501E] text-2xl" aria-hidden="true">
-            👨‍🍳
+          <span className="sticker-badge flex h-12 w-12 items-center justify-center bg-[#8C4A2F] text-2xl" aria-hidden="true">
+            
           </span>
           <div>
-            <h1 className="flex items-center gap-2 text-xl font-black tracking-tight text-[#26221F]">
+            <h1 className="flex items-center gap-2 text-xl font-black tracking-tight text-[#1C1917]">
               Kitchen
-              <ChefHat className="h-5 w-5 text-[#E8501E]" aria-hidden="true" />
+              <ChefHat className="h-5 w-5 text-[#8C4A2F]" aria-hidden="true" />
             </h1>
-            <p className="text-xs font-bold text-[#77675A]">🔄 live · ⏱️ ETA</p>
+            <p className="text-xs font-bold text-[#78716C]"> live ·  ETA</p>
           </div>
         </div>
 
@@ -191,8 +191,8 @@ export function KdsBoard() {
               onClick={() => setFilter("active")}
               className={`flex min-h-[40px] items-center gap-1.5 rounded-full border-2 px-3 text-xs font-extrabold ${
                 filter === "active"
-                  ? "-rotate-1 border-[#26221F] bg-[#E8501E] text-[#FFFFFF] shadow-[2px_2px_0_#26221F]"
-                  : "border-transparent text-[#77675A]"
+                  ? "-rotate-1 border-[#1C1917] bg-[#8C4A2F] text-[#FFFFFF]"
+                  : "border-transparent text-[#78716C]"
               }`}
             >
               <Flame className="h-4 w-4" aria-hidden="true" /> Active
@@ -203,8 +203,8 @@ export function KdsBoard() {
               onClick={() => setFilter("held")}
               className={`flex min-h-[40px] items-center gap-1.5 rounded-full border-2 px-3 text-xs font-extrabold ${
                 filter === "held"
-                  ? "-rotate-1 border-[#26221F] bg-[#F97316] text-[#FFFFFF] shadow-[2px_2px_0_#26221F]"
-                  : "border-transparent text-[#77675A]"
+                  ? "-rotate-1 border-[#1C1917] bg-[#F97316] text-[#FFFFFF]"
+                  : "border-transparent text-[#78716C]"
               }`}
             >
               <PauseCircle className="h-4 w-4" aria-hidden="true" /> Held
@@ -215,7 +215,7 @@ export function KdsBoard() {
             aria-label={muted ? "Unmute chime" : "Mute chime"}
             title={muted ? "Unmute chime" : "Mute chime"}
             onClick={() => setMuted((m) => !m)}
-            className={`sticker-btn flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full text-[#26221F] ${muted ? "bg-[#FEE2E2]" : "bg-[#FFC531]"}`}
+            className={`sticker-btn flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full text-[#1C1917] ${muted ? "bg-[#FEE2E2]" : "bg-[#B08D57]"}`}
           >
             {muted ? <BellOff className="h-5 w-5" /> : <Bell className="h-5 w-5" />}
           </button>
@@ -224,7 +224,7 @@ export function KdsBoard() {
             aria-label="Refresh kitchen tickets"
             title="Refresh"
             onClick={() => void loadOrders()}
-            className="sticker-btn flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full bg-[#FFFFFF] text-[#26221F]"
+            className="sticker-btn flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full bg-[#FFFFFF] text-[#1C1917]"
           >
             <RefreshCw className="h-5 w-5" />
           </button>
@@ -237,18 +237,18 @@ export function KdsBoard() {
           aria-live="polite"
           className="sticker-card flex items-center gap-2 bg-[#FEF3C7] px-3 py-2 text-sm font-bold text-[#92400E]"
         >
-          🔔 {notice}
+           {notice}
         </div>
       )}
 
       {loading ? (
         <div className="sticker-card p-8">
-          <EmptyState emoji="👨‍🍳" title="Firing up…" />
+          <EmptyState emoji="" title="Firing up…" />
         </div>
       ) : orders.length === 0 ? (
         <div className="sticker-card p-8">
           <EmptyState
-            emoji={filter === "held" ? "⏸️" : "🎉"}
+            emoji={filter === "held" ? "" : ""}
             title={filter === "held" ? "Nothing held" : "All clear!"}
             hint={filter === "held" ? "No paused tickets" : "No active tickets — enjoy the calm"}
           />
@@ -274,30 +274,30 @@ export function KdsBoard() {
             return (
               <article
                 key={order.id}
-                className={`pop-in flex flex-col justify-between rounded-3xl border-[3px] bg-[#FFFFFF] p-4 shadow-[5px_5px_0_#26221F] ${isOverdue ? "animate-pulse" : ""}`}
-                style={{ borderColor: isOverdue ? "#EF4444" : "#26221F" }}
+                className="pop-in flex flex-col justify-between rounded-3xl border-[3px] bg-[#FFFFFF] p-4"
+                style={{ borderColor: isOverdue ? "#EF4444" : "#1C1917" }}
               >
                 <div>
                   <div className="flex items-start justify-between gap-2">
                     <div>
                       <div className="flex items-center gap-2">
-                        <span className="sticker-badge -rotate-2 bg-[#26221F] px-2.5 py-1 text-base font-black text-[#FFC531]">
+                        <span className="sticker-badge bg-[#1C1917] px-2.5 py-1 text-base font-black text-[#B08D57]">
                           #{order.orderNumber}
                         </span>
-                        <span className="flex items-center gap-1 text-sm font-extrabold text-[#77675A]">
+                        <span className="flex items-center gap-1 text-sm font-extrabold text-[#78716C]">
                           <TypeIcon className="h-4 w-4" aria-hidden="true" />
                           {order.tableCode ?? order.type.replace("_", " ")}
                         </span>
                       </div>
-                      <div className="mt-2 flex items-center gap-1.5 text-xs font-bold text-[#77675A]">
+                      <div className="mt-2 flex items-center gap-1.5 text-xs font-bold text-[#78716C]">
                         <Clock className="h-4 w-4" aria-hidden="true" />
                         <span className={isOverdue ? "text-[#991B1B]" : ""}>
                           {elapsedMin}m / {order.prepEtaMinutes}m
                         </span>
-                        {isOverdue && <span aria-hidden="true">🚨</span>}
+                        {isOverdue && <span aria-hidden="true"></span>}
                       </div>
                       <div
-                        className="mt-1.5 h-2.5 w-36 overflow-hidden rounded-full border border-[#26221F] bg-[#FFEDCB]"
+                        className="mt-1.5 h-2.5 w-36 overflow-hidden rounded-full border border-[#1C1917] bg-[#F3EEE3]"
                         role="progressbar"
                         aria-valuenow={progress}
                         aria-valuemin={0}
@@ -308,7 +308,7 @@ export function KdsBoard() {
                           className="h-full rounded-full"
                           style={{
                             width: `${Math.max(4, progress)}%`,
-                            backgroundColor: isOverdue ? "#EF4444" : progress > 70 ? "#F59E0B" : "#149A4C",
+                            backgroundColor: isOverdue ? "#EF4444" : progress > 70 ? "#F59E0B" : "#3F7A52",
                           }}
                         />
                       </div>
@@ -316,7 +316,7 @@ export function KdsBoard() {
                     <KitchenPill status={order.kitchenStatus} overdue={isOverdue} className="rotate-2" />
                   </div>
 
-                  <ul className="mt-3 space-y-2 border-t-2 border-dashed border-[#EBD9BE] pt-3 text-sm text-[#26221F]">
+                  <ul className="mt-3 space-y-2 border-t-2 border-dashed border-[#E9E2D4] pt-3 text-sm text-[#1C1917]">
                     {order.items.map((item, idx) => (
                       <li key={idx} className="flex flex-col">
                         <div className="flex items-center justify-between gap-2">
@@ -328,25 +328,25 @@ export function KdsBoard() {
                             >
                               <FoodSticker name={item.name} className="text-base" />
                             </span>
-                            <span className="sticker-badge bg-[#FFC531] px-1.5 py-0.5 text-xs font-black">
+                            <span className="sticker-badge bg-[#B08D57] px-1.5 py-0.5 text-xs font-black">
                               {item.qty}×
                             </span>
                             {item.name}
                           </span>
                           {item.kitchenBatch > 1 && (
-                            <span className="sticker-badge bg-[#DBEAFE] px-1.5 py-0.5 text-[10px] font-black text-[#C2410C]">
-                              🔁{item.kitchenBatch}
+                            <span className="sticker-badge bg-[#DBEAFE] px-1.5 py-0.5 text-[10px] font-black text-[#8C4A2F]">
+                              {item.kitchenBatch}
                             </span>
                           )}
                         </div>
                         {item.modifiers.length > 0 && (
-                          <span className="pl-10 text-xs font-medium text-[#77675A]">
+                          <span className="pl-10 text-xs font-medium text-[#78716C]">
                             + {item.modifiers.map((m) => m.name).join(", ")}
                           </span>
                         )}
                         {item.note && (
-                          <span className="sticker-badge ml-10 mt-1 inline-flex w-fit -rotate-1 bg-[#FEF3C7] px-2 py-0.5 text-xs font-bold text-[#9A3412]">
-                            📝 {item.note}
+                          <span className="sticker-badge ml-10 mt-1 inline-flex w-fit bg-[#FEF3C7] px-2 py-0.5 text-xs font-bold text-[#9A3412]">
+                             {item.note}
                           </span>
                         )}
                       </li>
@@ -359,16 +359,16 @@ export function KdsBoard() {
                     <button
                       type="button"
                       onClick={() => void advanceOrder(order, "new")}
-                      className="sticker-btn flex min-h-[52px] flex-1 items-center justify-center gap-2 rounded-full bg-[#E8501E] px-3 text-base font-black text-[#FFFFFF]"
+                      className="sticker-btn flex min-h-[52px] flex-1 items-center justify-center gap-2 rounded-full bg-[#8C4A2F] px-3 text-base font-black text-[#FFFFFF]"
                     >
-                      <Play className="h-5 w-5" aria-hidden="true" /> Fire 🔥
+                      <Play className="h-5 w-5" aria-hidden="true" /> Fire 
                     </button>
                   )}
                   {order.kitchenStatus === "new" && (
                     <button
                       type="button"
                       onClick={() => void advanceOrder(order, "preparing")}
-                      className="sticker-btn flex min-h-[52px] flex-1 items-center justify-center gap-2 rounded-full bg-[#FFC531] px-3 text-base font-black text-[#26221F]"
+                      className="sticker-btn flex min-h-[52px] flex-1 items-center justify-center gap-2 rounded-full bg-[#B08D57] px-3 text-base font-black text-[#1C1917]"
                     >
                       <ChefHat className="h-5 w-5" aria-hidden="true" /> Start
                     </button>
@@ -377,18 +377,18 @@ export function KdsBoard() {
                     <button
                       type="button"
                       onClick={() => void advanceOrder(order, "ready")}
-                      className="sticker-btn flex min-h-[52px] flex-1 items-center justify-center gap-2 rounded-full bg-[#149A4C] px-3 text-base font-black text-[#FFFFFF]"
+                      className="sticker-btn flex min-h-[52px] flex-1 items-center justify-center gap-2 rounded-full bg-[#3F7A52] px-3 text-base font-black text-[#FFFFFF]"
                     >
-                      <Bell className="h-5 w-5" aria-hidden="true" /> Ready 🔔
+                      <Bell className="h-5 w-5" aria-hidden="true" /> Ready 
                     </button>
                   )}
                   {order.kitchenStatus === "ready" && (
                     <button
                       type="button"
                       onClick={() => void advanceOrder(order, "served")}
-                      className="sticker-btn flex min-h-[52px] flex-1 items-center justify-center gap-2 rounded-full bg-[#26221F] px-3 text-base font-black text-[#FFFFFF]"
+                      className="sticker-btn flex min-h-[52px] flex-1 items-center justify-center gap-2 rounded-full bg-[#1C1917] px-3 text-base font-black text-[#FFFFFF]"
                     >
-                      <CheckCheck className="h-5 w-5" aria-hidden="true" /> Served ✓
+                      <CheckCheck className="h-5 w-5" aria-hidden="true" /> Served 
                     </button>
                   )}
                 </div>

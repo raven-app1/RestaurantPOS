@@ -1,24 +1,23 @@
 @import "tailwindcss";
 
 @theme inline {
-  --color-navy: #26221f;
-  --color-canvas: #fff6e9;
+  --color-navy: #17130e;
+  --color-canvas: #faf7f2;
   --color-surface: #ffffff;
-  --color-border-subtle: #ebd9be;
-  --color-neutral-btn: #ffedcb;
-  --color-ink: #26221f;
-  --color-muted: #77675a;
-  --color-primary: #e8501e;
-  --color-mustard: #ffc531;
-  --color-tomato: #e8501e;
-  --color-mint: #149a4c;
+  --color-border-subtle: #e9e2d4;
+  --color-neutral-btn: #f3eee3;
+  --color-ink: #1c1917;
+  --color-muted: #78716c;
+  --color-primary: #8c4a2f;
+  --color-gold: #b08d57;
   --color-status-new: #3b82f6;
   --color-status-preparing: #f59e0b;
   --color-status-ready: #22c55e;
   --color-status-served: #64748b;
   --color-status-held: #f97316;
   --color-status-danger: #ef4444;
-  --font-sans: ui-rounded, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-sans: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-display: "Playfair Display", "Didot", "Bodoni MT", Georgia, "Times New Roman", serif;
 }
 
 * {
@@ -26,12 +25,22 @@
 }
 
 body {
-  background-color: #fff6e9;
-  background-image: radial-gradient(#efd9b8 1.3px, transparent 1.4px);
-  background-size: 24px 24px;
-  color: #26221f;
+  background-color: #faf7f2;
+  color: #1c1917;
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-display);
+  letter-spacing: 0.005em;
+}
+
+.font-display {
+  font-family: var(--font-display);
 }
 
 button,
@@ -43,79 +52,76 @@ textarea {
 }
 
 :focus-visible {
-  outline: 3px solid #ffc531;
+  outline: 2px solid #b08d57;
   outline-offset: 2px;
 }
 
 ::selection {
-  background: #ffc531;
-  color: #26221f;
+  background: #b08d57;
+  color: #ffffff;
 }
 
-/* Playful sticker surfaces: thick ink border + hard offset shadow */
+/* Legacy class names retained; surfaces are now quiet luxury cards. */
 .sticker-card {
   background: #ffffff;
-  border: 2px solid #26221f;
-  border-radius: 20px;
-  box-shadow: 5px 5px 0 #26221f;
+  border: 1px solid #e9e2d4;
+  border-radius: 18px;
+  box-shadow: 0 1px 2px rgb(28 25 23 / 0.04), 0 12px 32px -16px rgb(28 25 23 / 0.10);
 }
 
 .sticker-btn {
-  border: 2px solid #26221f;
-  box-shadow: 3px 3px 0 #26221f;
-  transition: transform 0.08s ease, box-shadow 0.08s ease, background-color 0.12s ease;
+  border: 1px solid rgb(28 25 23 / 0.14);
+  box-shadow: 0 1px 2px rgb(28 25 23 / 0.05);
+  transition: transform 0.12s ease, box-shadow 0.12s ease, background-color 0.12s ease, border-color 0.12s ease;
 }
 
-.sticker-btn:hover {
-  transform: translate(-1px, -1px);
-  box-shadow: 4px 4px 0 #26221f;
+.sticker-btn:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 14px -6px rgb(28 25 23 / 0.18);
 }
 
-.sticker-btn:active {
-  transform: translate(2px, 2px);
-  box-shadow: 1px 1px 0 #26221f;
+.sticker-btn:active:not(:disabled) {
+  transform: translateY(0);
 }
 
 .sticker-badge {
-  border: 2px solid #26221f;
+  border: 1px solid rgb(28 25 23 / 0.10);
   border-radius: 999px;
-  box-shadow: 2px 2px 0 #26221f;
+  box-shadow: none;
 }
 
 .sticker-tile {
-  border: 2px solid #26221f;
-  box-shadow: 4px 4px 0 #26221f;
-  transition: transform 0.1s ease, box-shadow 0.1s ease;
+  border: 1px solid #e9e2d4;
+  border-radius: 18px;
+  box-shadow: 0 1px 2px rgb(28 25 23 / 0.04), 0 10px 28px -14px rgb(28 25 23 / 0.10);
+  transition: transform 0.14s ease, box-shadow 0.14s ease, border-color 0.14s ease;
 }
 
 .sticker-tile:hover:not(:disabled) {
-  transform: rotate(-1deg) translateY(-2px);
-  box-shadow: 6px 6px 0 #26221f;
+  transform: translateY(-2px);
+  border-color: #d8c9a8;
+  box-shadow: 0 4px 8px rgb(28 25 23 / 0.04), 0 18px 36px -16px rgb(28 25 23 / 0.14);
 }
 
 .sticker-tile:active:not(:disabled) {
-  transform: translate(2px, 2px);
-  box-shadow: 1px 1px 0 #26221f;
+  transform: translateY(0);
+}
+
+.wiggle-hover {
+  transition: opacity 0.15s ease;
 }
 
 .wiggle-hover:hover {
-  animation: sticker-wiggle 0.35s ease-in-out;
-}
-
-@keyframes sticker-wiggle {
-  0% { transform: rotate(0deg); }
-  25% { transform: rotate(-3deg) scale(1.06); }
-  60% { transform: rotate(2deg) scale(1.06); }
-  100% { transform: rotate(0deg) scale(1.06); }
+  opacity: 0.9;
 }
 
 @keyframes pop-in {
-  from { opacity: 0; transform: scale(0.92) translateY(8px); }
-  to { opacity: 1; transform: scale(1) translateY(0); }
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
 }
 
 .pop-in {
-  animation: pop-in 0.18s ease-out;
+  animation: pop-in 0.22s ease-out;
 }
 
 .no-scrollbar {
@@ -129,7 +135,6 @@ textarea {
 @media (prefers-reduced-motion: reduce) {
   .sticker-btn,
   .sticker-tile,
-  .wiggle-hover:hover,
   .pop-in {
     animation: none;
     transition: none;

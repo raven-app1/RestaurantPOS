@@ -79,7 +79,7 @@ export default function TablesPage() {
 
   return (
     <div className="mx-auto max-w-5xl space-y-5 p-4">
-      <PageHead emoji="🪑" title="Floor plan" hint="Tap a table 👇">
+      <PageHead emoji="" title="Floor plan" hint="Tap a table ">
         {floors.length > 0 && (
           <select
             aria-label="Select floor"
@@ -89,7 +89,7 @@ export default function TablesPage() {
           >
             {floors.map((f) => (
               <option key={f.id} value={f.id}>
-                🏢 {f.name}
+                 {f.name}
               </option>
             ))}
           </select>
@@ -99,7 +99,7 @@ export default function TablesPage() {
           aria-label="Refresh floor plan"
           title="Refresh"
           onClick={() => void loadTables()}
-          className="sticker-btn flex min-h-[48px] min-w-[48px] items-center justify-center rounded-full bg-[#FFFFFF] text-[#26221F]"
+          className="sticker-btn flex min-h-[48px] min-w-[48px] items-center justify-center rounded-full bg-[#FFFFFF] text-[#1C1917]"
         >
           <RefreshCw className="h-5 w-5" />
         </button>
@@ -108,7 +108,7 @@ export default function TablesPage() {
             type="button"
             onClick={() => setShowAdd((v) => !v)}
             aria-pressed={showAdd}
-            className="sticker-btn flex min-h-[48px] items-center gap-1.5 rounded-full bg-[#E8501E] px-4 text-sm font-black text-[#FFFFFF]"
+            className="sticker-btn flex min-h-[48px] items-center gap-1.5 rounded-full bg-[#8C4A2F] px-4 text-sm font-black text-[#FFFFFF]"
           >
             <Plus className="h-5 w-5" aria-hidden="true" />
             Table
@@ -122,7 +122,7 @@ export default function TablesPage() {
           className="sticker-card pop-in flex flex-wrap items-end gap-3 p-4"
         >
           <div>
-            <label htmlFor="table-code" className="mb-1 flex items-center gap-1 text-xs font-black text-[#77675A]">
+            <label htmlFor="table-code" className="mb-1 flex items-center gap-1 text-xs font-black text-[#78716C]">
               <Armchair className="h-3.5 w-3.5" aria-hidden="true" /> Code
             </label>
             <input
@@ -131,11 +131,11 @@ export default function TablesPage() {
               value={newCode}
               onChange={(e) => setNewCode(e.target.value)}
               placeholder="T9"
-              className="min-h-[44px] w-32 rounded-full border-2 border-[#26221F] px-3 text-center text-base font-black uppercase"
+              className="min-h-[44px] w-32 rounded-full border-2 border-[#1C1917] px-3 text-center text-base font-black uppercase"
             />
           </div>
           <div>
-            <label htmlFor="table-seats" className="mb-1 flex items-center gap-1 text-xs font-black text-[#77675A]">
+            <label htmlFor="table-seats" className="mb-1 flex items-center gap-1 text-xs font-black text-[#78716C]">
               <Users className="h-3.5 w-3.5" aria-hidden="true" /> Seats
             </label>
             <input
@@ -146,24 +146,24 @@ export default function TablesPage() {
               required
               value={newSeats}
               onChange={(e) => setNewSeats(e.target.value)}
-              className="min-h-[44px] w-24 rounded-full border-2 border-[#26221F] px-3 text-center text-base font-black"
+              className="min-h-[44px] w-24 rounded-full border-2 border-[#1C1917] px-3 text-center text-base font-black"
             />
           </div>
           <button
             type="submit"
-            className="sticker-btn min-h-[48px] rounded-full bg-[#FFC531] px-5 text-sm font-black text-[#26221F]"
+            className="sticker-btn min-h-[48px] rounded-full bg-[#B08D57] px-5 text-sm font-black text-[#1C1917]"
           >
-            ✓ Save
+             Save
           </button>
-          {error && <p className="text-xs font-bold text-[#991B1B]">⚠️ {error}</p>}
+          {error && <p className="text-xs font-bold text-[#991B1B]"> {error}</p>}
         </form>
       )}
 
       <div className="sticker-card p-5">
         {loading ? (
           <div className="py-10 text-center">
-            <span className="text-5xl" aria-hidden="true">🪑</span>
-            <p className="mt-2 text-sm font-black text-[#77675A]">Setting tables…</p>
+            <span className="text-5xl" aria-hidden="true"></span>
+            <p className="mt-2 text-sm font-black text-[#78716C]">Setting tables…</p>
           </div>
         ) : (
           <FloorPlan
@@ -178,24 +178,24 @@ export default function TablesPage() {
         <div className="sticker-card pop-in p-5">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-3">
-              <span className="sticker-badge flex h-12 w-12 -rotate-3 items-center justify-center bg-[#FFC531] text-xl font-black text-[#26221F]">
+              <span className="sticker-badge flex h-12 w-12 items-center justify-center bg-[#B08D57] text-xl font-black text-[#1C1917]">
                 {selectedTable.code}
               </span>
               <div>
-                <h2 className="flex items-center gap-1.5 text-base font-black text-[#26221F]">
-                  <Users className="h-4 w-4 text-[#77675A]" aria-hidden="true" />
+                <h2 className="flex items-center gap-1.5 text-base font-black text-[#1C1917]">
+                  <Users className="h-4 w-4 text-[#78716C]" aria-hidden="true" />
                   {selectedTable.seats} seats
                 </h2>
-                <p className="text-xs font-bold capitalize text-[#77675A]">{selectedTable.status}</p>
+                <p className="text-xs font-bold capitalize text-[#78716C]">{selectedTable.status}</p>
               </div>
             </div>
             {hasCap("orders:create") && (
               <Link
                 href={`/pos?tableId=${selectedTable.id}`}
-                className="sticker-btn inline-flex min-h-[48px] items-center gap-2 rounded-full bg-[#E8501E] px-4 text-sm font-black text-[#FFFFFF]"
+                className="sticker-btn inline-flex min-h-[48px] items-center gap-2 rounded-full bg-[#8C4A2F] px-4 text-sm font-black text-[#FFFFFF]"
               >
                 <Plus className="h-5 w-5" aria-hidden="true" />
-                New order 🧾
+                New order 
               </Link>
             )}
           </div>
@@ -205,29 +205,29 @@ export default function TablesPage() {
               {selectedTable.activeOrders.map((ord) => (
                 <li
                   key={ord.id}
-                  className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border-2 border-[#26221F] bg-[#FFF6E9] px-3 py-2.5"
+                  className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border-2 border-[#1C1917] bg-[#FAF7F2] px-3 py-2.5"
                 >
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="sticker-badge -rotate-2 bg-[#26221F] px-2 py-0.5 font-black text-[#FFC531]">
+                    <span className="sticker-badge bg-[#1C1917] px-2 py-0.5 font-black text-[#B08D57]">
                       #{ord.orderNumber}
                     </span>
                     <KitchenPill status={ord.kitchenStatus as never} />
                     <PayPill status={ord.paymentStatus as never} />
                   </div>
                   <div className="flex items-center gap-2">
-                    <span className="sticker-badge bg-[#FFC531] px-2 py-0.5 text-sm font-black text-[#26221F]">
+                    <span className="sticker-badge bg-[#B08D57] px-2 py-0.5 text-sm font-black text-[#1C1917]">
                       {formatMoney(ord.totalCents, settings.currency)}
                     </span>
                     <Link
                       href={`/pos?orderId=${ord.id}`}
-                      className="sticker-btn inline-flex min-h-[40px] items-center gap-1 rounded-full bg-[#FFFFFF] px-3 text-xs font-extrabold text-[#26221F]"
+                      className="sticker-btn inline-flex min-h-[40px] items-center gap-1 rounded-full bg-[#FFFFFF] px-3 text-xs font-extrabold text-[#1C1917]"
                     >
                       <Plus className="h-3.5 w-3.5" aria-hidden="true" /> Items
                     </Link>
                     {ord.paymentStatus !== "paid" && hasCap("payments:capture") && (
                       <Link
                         href={`/pos?orderId=${ord.id}&pay=1`}
-                        className="sticker-btn inline-flex min-h-[40px] items-center gap-1 rounded-full bg-[#149A4C] px-3 text-xs font-black text-[#FFFFFF]"
+                        className="sticker-btn inline-flex min-h-[40px] items-center gap-1 rounded-full bg-[#3F7A52] px-3 text-xs font-black text-[#FFFFFF]"
                       >
                         <Banknote className="h-3.5 w-3.5" aria-hidden="true" /> Pay
                       </Link>

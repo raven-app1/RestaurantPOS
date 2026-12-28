@@ -43,10 +43,10 @@ const METHODS: Array<{
   emoji: string;
   icon: React.ComponentType<{ className?: string }>;
 }> = [
-  { id: "cash", label: "Cash", emoji: "💵", icon: Banknote },
-  { id: "card", label: "Card", emoji: "💳", icon: CreditCard },
-  { id: "upi", label: "UPI", emoji: "📱", icon: QrCode },
-  { id: "wallet", label: "Wallet", emoji: "👛", icon: Wallet },
+  { id: "cash", label: "Cash", emoji: "", icon: Banknote },
+  { id: "card", label: "Card", emoji: "", icon: CreditCard },
+  { id: "upi", label: "UPI", emoji: "", icon: QrCode },
+  { id: "wallet", label: "Wallet", emoji: "", icon: Wallet },
 ];
 
 const METHOD_ICONS: Record<PaymentMethod, React.ComponentType<{ className?: string }>> = {
@@ -206,21 +206,21 @@ function PaymentModalContent({
       role="dialog"
       aria-modal="true"
       aria-labelledby="payment-modal-title"
-      className="fixed inset-0 z-50 flex items-center justify-center bg-[#26221F]/60 p-4"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[#1C1917]/60 p-4"
     >
       <div className="sticker-card pop-in w-full max-w-md p-5">
         <div className="flex items-start justify-between gap-2">
           <div className="flex items-center gap-3">
-            <span className="sticker-badge flex h-12 w-12 -rotate-3 items-center justify-center bg-[#FFC531] text-2xl" aria-hidden="true">
-              💰
+            <span className="sticker-badge flex h-12 w-12 items-center justify-center bg-[#B08D57] text-2xl" aria-hidden="true">
+              
             </span>
             <div>
-              <h2 id="payment-modal-title" className="flex items-center gap-2 text-lg font-black text-[#26221F]">
-                <HandCoins className="h-5 w-5 text-[#E8501E]" aria-hidden="true" />
+              <h2 id="payment-modal-title" className="flex items-center gap-2 text-lg font-black text-[#1C1917]">
+                <HandCoins className="h-5 w-5 text-[#8C4A2F]" aria-hidden="true" />
                 Pay up
               </h2>
-              <p className="flex flex-wrap items-center gap-1.5 text-xs font-bold text-[#77675A]">
-                <span className="sticker-badge bg-[#26221F] px-1.5 py-0.5 text-[#FFC531]">#{order.orderNumber}</span>
+              <p className="flex flex-wrap items-center gap-1.5 text-xs font-bold text-[#78716C]">
+                <span className="sticker-badge bg-[#1C1917] px-1.5 py-0.5 text-[#B08D57]">#{order.orderNumber}</span>
                 {order.tableCode && (
                   <span className="flex items-center gap-0.5">
                     <Armchair className="h-3.5 w-3.5" aria-hidden="true" /> {order.tableCode}
@@ -235,35 +235,35 @@ function PaymentModalContent({
             type="button"
             aria-label="Close payment modal"
             onClick={onClose}
-            className="sticker-btn flex min-h-[40px] min-w-[40px] items-center justify-center rounded-full bg-[#FFFFFF] text-[#26221F]"
+            className="sticker-btn flex min-h-[40px] min-w-[40px] items-center justify-center rounded-full bg-[#FFFFFF] text-[#1C1917]"
           >
             <X className="h-5 w-5" />
           </button>
         </div>
 
         {/* Remaining Balance */}
-        <div className="sticker-badge mt-4 flex items-center justify-between bg-[#FFF6E9] px-4 py-3">
-          <span className="flex items-center gap-1.5 text-xs font-black uppercase tracking-wide text-[#77675A]">
+        <div className="sticker-badge mt-4 flex items-center justify-between bg-[#FAF7F2] px-4 py-3">
+          <span className="flex items-center gap-1.5 text-xs font-black uppercase tracking-wide text-[#78716C]">
             <Landmark className="h-4 w-4" aria-hidden="true" /> Due
           </span>
-          <span className="text-2xl font-black text-[#26221F]">
+          <span className="text-2xl font-black text-[#1C1917]">
             {formatMoney(remainingCents, currency)}
           </span>
           {order.paidCents > 0 && (
             <span className="text-xs font-bold text-[#166534]">
-              ✓ {formatMoney(order.paidCents, currency)}
+               {formatMoney(order.paidCents, currency)}
             </span>
           )}
         </div>
 
         {lastChange !== null && order.paymentStatus === "paid" ? (
           <div className="mt-4 space-y-3 text-center">
-            <div className="sticker-card rotate-1 bg-[#DCFCE7] p-4 text-[#166534]">
-              <div className="text-4xl" aria-hidden="true">🎉</div>
-              <div className="mt-1 text-base font-black">Paid! Thank you 🙏</div>
+            <div className="sticker-card bg-[#DCFCE7] p-4 text-[#166534]">
+              <div className="text-4xl" aria-hidden="true"></div>
+              <div className="mt-1 text-base font-black">Paid! Thank you </div>
               {lastChange > 0 && (
-                <div className="sticker-badge mt-2 inline-block bg-[#FFFFFF] px-3 py-1 text-sm font-black text-[#26221F]">
-                  ↩️ {formatMoney(lastChange, currency)}
+                <div className="sticker-badge mt-2 inline-block bg-[#FFFFFF] px-3 py-1 text-sm font-black text-[#1C1917]">
+                   {formatMoney(lastChange, currency)}
                 </div>
               )}
             </div>
@@ -272,18 +272,18 @@ function PaymentModalContent({
                 <button
                   type="button"
                   onClick={onPrint}
-                  className="sticker-btn flex min-h-[48px] flex-1 items-center justify-center gap-2 rounded-full bg-[#FFFFFF] px-4 text-sm font-extrabold text-[#26221F]"
+                  className="sticker-btn flex min-h-[48px] flex-1 items-center justify-center gap-2 rounded-full bg-[#FFFFFF] px-4 text-sm font-extrabold text-[#1C1917]"
                 >
                   <Printer className="h-4 w-4" aria-hidden="true" />
-                  🖨️ Receipt
+                   Receipt
                 </button>
               )}
               <button
                 type="button"
                 onClick={onClose}
-                className="sticker-btn flex min-h-[48px] flex-1 items-center justify-center gap-2 rounded-full bg-[#FFC531] px-4 text-base font-black text-[#26221F]"
+                className="sticker-btn flex min-h-[48px] flex-1 items-center justify-center gap-2 rounded-full bg-[#B08D57] px-4 text-base font-black text-[#1C1917]"
               >
-                ✓ Done
+                 Done
               </button>
             </div>
           </div>
@@ -305,8 +305,8 @@ function PaymentModalContent({
                     }}
                     className={`flex min-h-[64px] flex-col items-center justify-center gap-1 rounded-2xl border-2 text-xs font-extrabold transition ${
                       method === m.id
-                        ? "-rotate-2 border-[#26221F] bg-[#FFC531] text-[#26221F] shadow-[3px_3px_0_#26221F]"
-                        : "sticker-btn bg-[#FFFFFF] text-[#26221F]"
+                        ? "-rotate-2 border-[#1C1917] bg-[#B08D57] text-[#1C1917]"
+                        : "sticker-btn bg-[#FFFFFF] text-[#1C1917]"
                     }`}
                   >
                     <span className="text-xl" aria-hidden="true">{m.emoji}</span>
@@ -320,9 +320,9 @@ function PaymentModalContent({
             <div>
               <label
                 htmlFor="tender-amount"
-                className="mb-1 block text-xs font-black text-[#77675A]"
+                className="mb-1 block text-xs font-black text-[#78716C]"
               >
-                {method === "cash" ? "💵 Tendered" : "💳 Charge"}
+                {method === "cash" ? " Tendered" : " Charge"}
               </label>
               <input
                 id="tender-amount"
@@ -332,7 +332,7 @@ function PaymentModalContent({
                 inputMode="decimal"
                 value={amountInput}
                 onChange={(e) => setAmountInput(e.target.value)}
-                className="sticker-card min-h-[60px] w-full rounded-2xl px-4 text-center text-3xl font-black text-[#26221F]"
+                className="sticker-card min-h-[60px] w-full rounded-2xl px-4 text-center text-3xl font-black text-[#1C1917]"
               />
             </div>
 
@@ -342,7 +342,7 @@ function PaymentModalContent({
                   key={chip}
                   type="button"
                   onClick={() => setAmountInput((chip / 100).toFixed(2))}
-                  className="sticker-btn min-h-[44px] rounded-full bg-[#FFFFFF] text-sm font-black text-[#26221F]"
+                  className="sticker-btn min-h-[44px] rounded-full bg-[#FFFFFF] text-sm font-black text-[#1C1917]"
                 >
                   {formatMoney(chip, currency).replace(/\.00$/, "")}
                 </button>
@@ -350,9 +350,9 @@ function PaymentModalContent({
               <button
                 type="button"
                 onClick={() => setAmountInput((remainingCents / 100).toFixed(2))}
-                className="sticker-btn min-h-[44px] rounded-full bg-[#E8501E] text-sm font-black text-[#FFFFFF]"
+                className="sticker-btn min-h-[44px] rounded-full bg-[#8C4A2F] text-sm font-black text-[#FFFFFF]"
               >
-                🎯 Exact
+                 Exact
               </button>
             </div>
 
@@ -360,9 +360,9 @@ function PaymentModalContent({
               <div>
                 <label
                   htmlFor="payment-ref"
-                  className="mb-1 block text-xs font-bold text-[#77675A]"
+                  className="mb-1 block text-xs font-bold text-[#78716C]"
                 >
-                  🔖 Ref / last 4 (optional)
+                   Ref / last 4 (optional)
                 </label>
                 <input
                   id="payment-ref"
@@ -370,28 +370,28 @@ function PaymentModalContent({
                   value={refInput}
                   onChange={(e) => setRefInput(e.target.value)}
                   placeholder="Auth code…"
-                  className="min-h-[44px] w-full rounded-full border-2 border-[#26221F] bg-[#FFFFFF] px-3 text-sm font-bold text-[#26221F]"
+                  className="min-h-[44px] w-full rounded-full border-2 border-[#1C1917] bg-[#FFFFFF] px-3 text-sm font-bold text-[#1C1917]"
                 />
               </div>
             )}
 
             {previewChange > 0 && (
               <div className="sticker-badge flex items-center gap-2 bg-[#DCFCE7] px-3 py-2 text-sm font-black text-[#166534]">
-                ↩️ <span>{formatMoney(previewChange, currency)}</span>
+                 <span>{formatMoney(previewChange, currency)}</span>
               </div>
             )}
 
             {existingPayments.length > 0 && (
-              <div className="rounded-2xl border-2 border-dashed border-[#26221F] p-2.5 text-xs">
-                <div className="mb-1 font-black text-[#77675A]">🧾 Tenders</div>
+              <div className="rounded-2xl border-2 border-dashed border-[#1C1917] p-2.5 text-xs">
+                <div className="mb-1 font-black text-[#78716C]"> Tenders</div>
                 <div className="space-y-1">
                   {existingPayments.map((p) => {
                     const PIcon = METHOD_ICONS[p.method];
                     return (
-                      <div key={p.id} className="flex items-center justify-between font-bold text-[#26221F]">
+                      <div key={p.id} className="flex items-center justify-between font-bold text-[#1C1917]">
                         <span className="flex items-center gap-1.5 uppercase">
                           <PIcon className="h-3.5 w-3.5" aria-hidden="true" />
-                          {p.type === "refund" ? "↩️ " : ""}
+                          {p.type === "refund" ? " " : ""}
                           {p.method}
                         </span>
                         <span>
@@ -407,7 +407,7 @@ function PaymentModalContent({
 
             {isOffline && (
               <div className="sticker-badge flex items-center gap-2 bg-[#FEE2E2] px-3 py-2 text-xs font-bold text-[#991B1B]">
-                📴 Offline — payments paused
+                 Offline — payments paused
               </div>
             )}
 
@@ -416,21 +416,21 @@ function PaymentModalContent({
                 role="alert"
                 className="sticker-badge flex items-center gap-2 bg-[#FEE2E2] px-3 py-2 text-xs font-bold text-[#991B1B]"
               >
-                ⚠️ {error}
+                 {error}
               </div>
             )}
 
             <button
               type="submit"
               disabled={busy || isOffline || remainingCents <= 0}
-              className="sticker-btn flex min-h-[54px] w-full items-center justify-center gap-2 rounded-full bg-[#E8501E] px-4 text-base font-black text-[#FFFFFF] disabled:opacity-60"
+              className="sticker-btn flex min-h-[54px] w-full items-center justify-center gap-2 rounded-full bg-[#8C4A2F] px-4 text-base font-black text-[#FFFFFF] disabled:opacity-60"
             >
               {busy ? (
-                "⏳…"
+                "…"
               ) : enteredCents > 0 && enteredCents < remainingCents ? (
-                <>✂️ Split · {formatMoney(enteredCents, currency)}</>
+                <> Split · {formatMoney(enteredCents, currency)}</>
               ) : (
-                <>💰 Take payment</>
+                <> Take payment</>
               )}
             </button>
           </form>

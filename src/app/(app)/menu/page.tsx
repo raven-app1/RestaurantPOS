@@ -108,16 +108,16 @@ export default function MenuPage() {
     categories.find((c) => c.id === id)?.name ?? "Uncategorized";
 
   const inputCls =
-    "min-h-[48px] w-full rounded-full border-2 border-[#26221F] bg-[#FFFFFF] px-4 text-sm font-bold text-[#26221F]";
+    "min-h-[48px] w-full rounded-full border-2 border-[#1C1917] bg-[#FFFFFF] px-4 text-sm font-bold text-[#1C1917]";
 
   return (
     <div className="mx-auto max-w-6xl space-y-4 p-4">
-      <PageHead emoji="🍽️" title="Menu" hint="Tap ✓ / 86'd to toggle">
+      <PageHead emoji="" title="Menu" hint="Tap  / 86'd to toggle">
         <button
           type="button"
           onClick={() => setShowCreate((v) => !v)}
           aria-pressed={showCreate}
-          className="sticker-btn flex min-h-[48px] items-center gap-1.5 rounded-full bg-[#E8501E] px-4 text-sm font-black text-[#FFFFFF]"
+          className="sticker-btn flex min-h-[48px] items-center gap-1.5 rounded-full bg-[#8C4A2F] px-4 text-sm font-black text-[#FFFFFF]"
         >
           <Plus className="h-5 w-5" aria-hidden="true" />
           Dish
@@ -126,7 +126,7 @@ export default function MenuPage() {
 
       {error && (
         <div role="alert" className="sticker-card flex items-center gap-2 bg-[#FEE2E2] px-3 py-2 text-sm font-bold text-[#991B1B]">
-          ⚠️ {error}
+           {error}
         </div>
       )}
 
@@ -138,7 +138,7 @@ export default function MenuPage() {
           <input
             required
             aria-label="Item name"
-            placeholder="🍔 Name…"
+            placeholder=" Name…"
             value={name}
             onChange={(e) => setName(e.target.value)}
             className={inputCls}
@@ -161,7 +161,7 @@ export default function MenuPage() {
             min="0"
             required
             aria-label="Price"
-            placeholder="💰 Price"
+            placeholder=" Price"
             value={price}
             onChange={(e) => setPrice(e.target.value)}
             className={inputCls}
@@ -172,17 +172,17 @@ export default function MenuPage() {
             max="240"
             required
             aria-label="Prep minutes"
-            placeholder="⏱️ Prep min"
+            placeholder=" Prep min"
             value={prepMinutes}
             onChange={(e) => setPrepMinutes(e.target.value)}
             className={inputCls}
           />
           <div className="relative lg:col-span-4">
-            <ImageIcon className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#77675A]" aria-hidden="true" />
+            <ImageIcon className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#78716C]" aria-hidden="true" />
             <input
               type="text"
               aria-label="Image URL (optional)"
-              placeholder="🖼️ Image URL (optional)"
+              placeholder=" Image URL (optional)"
               value={imageUrl}
               onChange={(e) => setImageUrl(e.target.value)}
               className={`${inputCls} pl-10`}
@@ -190,7 +190,7 @@ export default function MenuPage() {
           </div>
           <button
             type="submit"
-            className="sticker-btn flex min-h-[48px] items-center justify-center gap-1.5 rounded-full bg-[#FFC531] px-4 text-sm font-black text-[#26221F]"
+            className="sticker-btn flex min-h-[48px] items-center justify-center gap-1.5 rounded-full bg-[#B08D57] px-4 text-sm font-black text-[#1C1917]"
           >
             <Check className="h-5 w-5" aria-hidden="true" />
             Save dish
@@ -200,11 +200,11 @@ export default function MenuPage() {
 
       {loading ? (
         <div className="sticker-card">
-          <EmptyState emoji="🍽️" title="Loading menu…" />
+          <EmptyState emoji="" title="Loading menu…" />
         </div>
       ) : items.length === 0 ? (
         <div className="sticker-card">
-          <EmptyState emoji="🍽️" title="No dishes yet" hint="Tap ➕ Dish to add the first one" />
+          <EmptyState emoji="" title="No dishes yet" hint="Tap  Dish to add the first one" />
         </div>
       ) : (
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
@@ -214,7 +214,7 @@ export default function MenuPage() {
               className={`sticker-card pop-in flex items-center gap-3 p-3 ${item.isAvailable ? "" : "opacity-70 saturate-0"}`}
             >
               <span
-                className="sticker-badge flex h-16 w-16 shrink-0 -rotate-2 items-center justify-center overflow-hidden text-3xl"
+                className="sticker-badge flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden text-3xl"
                 style={{ backgroundColor: tileTone(item.name) }}
                 aria-hidden="true"
               >
@@ -226,15 +226,15 @@ export default function MenuPage() {
                 )}
               </span>
               <div className="min-w-0 flex-1">
-                <div className="truncate text-sm font-extrabold text-[#26221F]">{item.name}</div>
+                <div className="truncate text-sm font-extrabold text-[#1C1917]">{item.name}</div>
                 <div className="mt-1 flex flex-wrap items-center gap-1.5">
-                  <span className="sticker-badge bg-[#FFEDCB] px-2 py-0.5 text-[11px] font-extrabold text-[#26221F]">
+                  <span className="sticker-badge bg-[#F3EEE3] px-2 py-0.5 text-[11px] font-extrabold text-[#1C1917]">
                     {foodEmoji(catName(item.categoryId))} {catName(item.categoryId)}
                   </span>
-                  <span className="sticker-badge flex items-center gap-0.5 bg-[#FFFFFF] px-2 py-0.5 text-[11px] font-extrabold text-[#26221F]">
+                  <span className="sticker-badge flex items-center gap-0.5 bg-[#FFFFFF] px-2 py-0.5 text-[11px] font-extrabold text-[#1C1917]">
                     <Clock className="h-3 w-3" aria-hidden="true" /> {item.prepMinutes}m
                   </span>
-                  <span className="sticker-badge bg-[#FFC531] px-2 py-0.5 text-sm font-black text-[#26221F]">
+                  <span className="sticker-badge bg-[#B08D57] px-2 py-0.5 text-sm font-black text-[#1C1917]">
                     {formatMoney(item.priceCents, settings.currency)}
                   </span>
                 </div>
@@ -246,7 +246,7 @@ export default function MenuPage() {
                 aria-label={`${item.name}: ${item.isAvailable ? "available, tap to 86" : "86'd, tap to make available"}`}
                 title={item.isAvailable ? "Available" : "86'd"}
                 className={`sticker-btn flex min-h-[48px] min-w-[52px] flex-col items-center justify-center gap-0.5 rounded-2xl px-2 text-[#FFFFFF] ${
-                  item.isAvailable ? "bg-[#149A4C]" : "bg-[#EF4444]"
+                  item.isAvailable ? "bg-[#3F7A52]" : "bg-[#EF4444]"
                 }`}
               >
                 {item.isAvailable ? (

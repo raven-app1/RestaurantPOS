@@ -45,9 +45,9 @@ const ORDER_TYPE_TABS: Array<{
   emoji: string;
   icon: React.ComponentType<{ className?: string }>;
 }> = [
-  { id: "dine_in", label: "Dine In", emoji: "🍽️", icon: UtensilsCrossed },
-  { id: "takeaway", label: "Takeaway", emoji: "🛍️", icon: ShoppingBag },
-  { id: "delivery", label: "Delivery", emoji: "🛵", icon: Bike },
+  { id: "dine_in", label: "Dine In", emoji: "", icon: UtensilsCrossed },
+  { id: "takeaway", label: "Takeaway", emoji: "", icon: ShoppingBag },
+  { id: "delivery", label: "Delivery", emoji: "", icon: Bike },
 ];
 
 interface CategoryItem {
@@ -693,16 +693,16 @@ export function PosTerminal() {
 
   const cartPanel = (
     <div className="flex h-full flex-col bg-[#FFFFFF]">
-      <div className="flex items-center justify-between gap-2 border-b-2 border-[#26221F] bg-[#FFEDCB] px-4 py-3">
+      <div className="flex items-center justify-between gap-2 border-b-2 border-[#1C1917] bg-[#F3EEE3] px-4 py-3">
         <div className="flex items-center gap-2.5">
-          <span className="sticker-badge flex h-11 w-11 -rotate-3 items-center justify-center bg-[#FFFFFF] text-xl" aria-hidden="true">
-            {editingOrderNumber ? "➕" : "🧾"}
+          <span className="sticker-badge flex h-11 w-11 items-center justify-center bg-[#FFFFFF] text-xl" aria-hidden="true">
+            {editingOrderNumber ? "" : ""}
           </span>
           <div>
-            <h2 className="text-base font-black leading-tight text-[#26221F]">
-              {editingOrderNumber ? `#${editingOrderNumber} ➕` : "🧾 Order"}
+            <h2 className="text-base font-black leading-tight text-[#1C1917]">
+              {editingOrderNumber ? `#${editingOrderNumber} ` : " Order"}
             </h2>
-            <p className="flex items-center gap-1 text-xs font-bold text-[#77675A]">
+            <p className="flex items-center gap-1 text-xs font-bold text-[#78716C]">
               {orderType === "dine_in" && selectedTable ? (
                 <>
                   <Armchair className="h-3.5 w-3.5" aria-hidden="true" />
@@ -719,7 +719,7 @@ export function PosTerminal() {
             aria-label="Receipt paper width"
             value={printWidth}
             onChange={(e) => setPrintWidth(e.target.value as "58mm" | "80mm")}
-            className="min-h-[36px] rounded-full border-2 border-[#26221F] bg-[#FFFFFF] px-1.5 text-xs font-bold text-[#26221F]"
+            className="min-h-[36px] rounded-full border-2 border-[#1C1917] bg-[#FFFFFF] px-1.5 text-xs font-bold text-[#1C1917]"
           >
             <option value="80mm">80mm</option>
             <option value="58mm">58mm</option>
@@ -738,7 +738,7 @@ export function PosTerminal() {
 
       <div className="flex-1 overflow-y-auto px-4 py-3">
         {cart.length === 0 ? (
-          <EmptyState emoji="🛒" title="Tap a dish to start" hint="Nothing here yet" />
+          <EmptyState emoji="" title="Tap a dish to start" hint="Nothing here yet" />
         ) : (
           <ul className="space-y-2.5">
             {cart.map((line) => {
@@ -750,27 +750,27 @@ export function PosTerminal() {
               return (
                 <li
                   key={line.key}
-                  className="rounded-2xl border-2 border-[#26221F] p-2.5 shadow-[3px_3px_0_#26221F]"
+                  className="rounded-2xl border-2 border-[#1C1917] p-2.5"
                   style={{ backgroundColor: tileTone(line.name) }}
                 >
                   <div className="flex items-start justify-between gap-2">
                     <div className="flex min-w-0 items-start gap-2">
                       <FoodSticker name={line.name} className="text-2xl" />
                       <div className="min-w-0">
-                        <div className="truncate text-sm font-extrabold text-[#26221F]">
+                        <div className="truncate text-sm font-extrabold text-[#1C1917]">
                           {line.name}
                         </div>
                         {line.modifiers.length > 0 && (
-                          <div className="text-xs font-medium text-[#77675A]">
+                          <div className="text-xs font-medium text-[#78716C]">
                             {line.modifiers.map((m) => m.name).join(", ")}
                           </div>
                         )}
                         {line.note && (
-                          <div className="text-xs font-bold text-[#9A3412]">📝 {line.note}</div>
+                          <div className="text-xs font-bold text-[#9A3412]"> {line.note}</div>
                         )}
                       </div>
                     </div>
-                    <span className="sticker-badge shrink-0 bg-[#FFFFFF] px-2 py-0.5 text-sm font-black text-[#26221F]">
+                    <span className="sticker-badge shrink-0 bg-[#FFFFFF] px-2 py-0.5 text-sm font-black text-[#1C1917]">
                       {formatMoney(lineTotal, settings.currency)}
                     </span>
                   </div>
@@ -780,18 +780,18 @@ export function PosTerminal() {
                         type="button"
                         aria-label={`Decrease ${line.name}`}
                         onClick={() => updateQty(line.key, -1)}
-                        className="sticker-btn flex min-h-[38px] min-w-[38px] items-center justify-center rounded-full bg-[#FFFFFF] text-[#26221F]"
+                        className="sticker-btn flex min-h-[38px] min-w-[38px] items-center justify-center rounded-full bg-[#FFFFFF] text-[#1C1917]"
                       >
                         <Minus className="h-4 w-4" />
                       </button>
-                      <span className="sticker-badge flex h-9 w-9 items-center justify-center bg-[#FFC531] text-base font-black text-[#26221F]">
+                      <span className="sticker-badge flex h-9 w-9 items-center justify-center bg-[#B08D57] text-base font-black text-[#1C1917]">
                         {line.qty}
                       </span>
                       <button
                         type="button"
                         aria-label={`Increase ${line.name}`}
                         onClick={() => updateQty(line.key, 1)}
-                        className="sticker-btn flex min-h-[38px] min-w-[38px] items-center justify-center rounded-full bg-[#FFFFFF] text-[#26221F]"
+                        className="sticker-btn flex min-h-[38px] min-w-[38px] items-center justify-center rounded-full bg-[#FFFFFF] text-[#1C1917]"
                       >
                         <Plus className="h-4 w-4" />
                       </button>
@@ -801,7 +801,7 @@ export function PosTerminal() {
                       aria-label={`Remove ${line.name}`}
                       title="Remove"
                       onClick={() => updateQty(line.key, -line.qty)}
-                      className="flex min-h-[38px] min-w-[38px] items-center justify-center rounded-full text-[#77675A] hover:text-[#991B1B]"
+                      className="flex min-h-[38px] min-w-[38px] items-center justify-center rounded-full text-[#78716C] hover:text-[#991B1B]"
                     >
                       <X className="h-4 w-4" />
                     </button>
@@ -813,10 +813,10 @@ export function PosTerminal() {
         )}
       </div>
 
-      <div className="space-y-3 border-t-2 border-[#26221F] bg-[#FFF6E9] p-4">
-        <div className="flex items-center justify-between text-xs font-bold text-[#77675A]">
+      <div className="space-y-3 border-t-2 border-[#1C1917] bg-[#FAF7F2] p-4">
+        <div className="flex items-center justify-between text-xs font-bold text-[#78716C]">
           <label htmlFor="order-discount" className="flex items-center gap-1.5">
-            <BadgePercent className="h-4 w-4 text-[#E8501E]" aria-hidden="true" />
+            <BadgePercent className="h-4 w-4 text-[#8C4A2F]" aria-hidden="true" />
             {settings.currency}
           </label>
           <input
@@ -828,12 +828,12 @@ export function PosTerminal() {
             aria-label={`Discount (${settings.currency})`}
             value={discountInput}
             onChange={(e) => setDiscountInput(e.target.value)}
-            className="min-h-[36px] w-24 rounded-full border-2 border-[#26221F] bg-[#FFFFFF] px-2 text-right text-xs font-bold text-[#26221F]"
+            className="min-h-[36px] w-24 rounded-full border-2 border-[#1C1917] bg-[#FFFFFF] px-2 text-right text-xs font-bold text-[#1C1917]"
           />
         </div>
 
         <div className="space-y-1 text-sm">
-          <div className="flex justify-between text-[#77675A]">
+          <div className="flex justify-between text-[#78716C]">
             <span>Subtotal</span>
             <span>{formatMoney(totals.subtotalCents, settings.currency)}</span>
           </div>
@@ -844,20 +844,20 @@ export function PosTerminal() {
             </div>
           )}
           {totals.serviceChargeCents > 0 && (
-            <div className="flex justify-between text-[#77675A]">
+            <div className="flex justify-between text-[#78716C]">
               <span>Service</span>
               <span>{formatMoney(totals.serviceChargeCents, settings.currency)}</span>
             </div>
           )}
-          <div className="flex justify-between text-[#77675A]">
+          <div className="flex justify-between text-[#78716C]">
             <span>
               Tax ({(settings.taxBps / 100).toFixed(2).replace(/\.00$/, "")}%)
             </span>
             <span>{formatMoney(totals.taxCents, settings.currency)}</span>
           </div>
-          <div className="flex items-center justify-between border-t-2 border-dashed border-[#26221F] pt-2 text-lg font-black text-[#26221F]">
-            <span>💰 Total</span>
-            <span className="sticker-badge bg-[#FFC531] px-3 py-1 text-lg">{formatMoney(totals.totalCents, settings.currency)}</span>
+          <div className="flex items-center justify-between border-t-2 border-dashed border-[#1C1917] pt-2 text-lg font-black text-[#1C1917]">
+            <span> Total</span>
+            <span className="sticker-badge bg-[#B08D57] px-3 py-1 text-lg">{formatMoney(totals.totalCents, settings.currency)}</span>
           </div>
         </div>
 
@@ -868,7 +868,7 @@ export function PosTerminal() {
             title="Clear"
             disabled={cart.length === 0 || submitting}
             onClick={clearCart}
-            className="sticker-btn flex min-h-[48px] flex-col items-center justify-center gap-0.5 rounded-2xl bg-[#FFFFFF] text-[#26221F] disabled:opacity-50"
+            className="sticker-btn flex min-h-[48px] flex-col items-center justify-center gap-0.5 rounded-2xl bg-[#FFFFFF] text-[#1C1917] disabled:opacity-50"
           >
             <Trash2 className="h-4 w-4" />
             <span className="text-[10px] font-extrabold">Clear</span>
@@ -887,7 +887,7 @@ export function PosTerminal() {
           <button
             type="button"
             onClick={handlePrintPreview}
-            className="sticker-btn flex min-h-[48px] flex-col items-center justify-center gap-0.5 rounded-2xl bg-[#FFFFFF] text-[#26221F]"
+            className="sticker-btn flex min-h-[48px] flex-col items-center justify-center gap-0.5 rounded-2xl bg-[#FFFFFF] text-[#1C1917]"
             aria-label="Print receipt"
             title="Print"
           >
@@ -905,7 +905,7 @@ export function PosTerminal() {
                 openPay: false,
               })
             }
-            className="sticker-btn flex min-h-[48px] flex-col items-center justify-center gap-0.5 rounded-2xl bg-[#149A4C] px-1 text-[#FFFFFF] disabled:opacity-50"
+            className="sticker-btn flex min-h-[48px] flex-col items-center justify-center gap-0.5 rounded-2xl bg-[#3F7A52] px-1 text-[#FFFFFF] disabled:opacity-50"
           >
             <Send className="h-4 w-4" />
             <span className="text-[10px] font-extrabold">Place</span>
@@ -917,11 +917,11 @@ export function PosTerminal() {
             type="button"
             disabled={cart.length === 0 || submitting}
             onClick={() => void submitOrder({ hold: false, openPay: true })}
-            className="sticker-btn flex min-h-[52px] w-full items-center justify-center gap-2 rounded-2xl bg-[#E8501E] px-4 text-base font-black text-[#FFFFFF] disabled:opacity-50"
+            className="sticker-btn flex min-h-[52px] w-full items-center justify-center gap-2 rounded-2xl bg-[#8C4A2F] px-4 text-base font-black text-[#FFFFFF] disabled:opacity-50"
           >
             <Banknote className="h-5 w-5" aria-hidden="true" />
             {submitting
-              ? "⏳…"
+              ? "…"
               : formatMoney(totals.totalCents, settings.currency)}
           </button>
         )}
@@ -951,8 +951,8 @@ export function PosTerminal() {
                       onClick={() => setOrderType(tab.id)}
                       className={`flex min-h-[40px] items-center gap-1.5 rounded-full border-2 px-3 text-sm font-extrabold transition ${
                         active
-                          ? "-rotate-1 border-[#26221F] bg-[#FFC531] text-[#26221F] shadow-[2px_2px_0_#26221F]"
-                          : "border-transparent text-[#77675A] hover:text-[#26221F]"
+                          ? "-rotate-1 border-[#1C1917] bg-[#B08D57] text-[#1C1917]"
+                          : "border-transparent text-[#78716C] hover:text-[#1C1917]"
                       }`}
                     >
                       <span aria-hidden="true">{tab.emoji}</span>
@@ -965,16 +965,16 @@ export function PosTerminal() {
 
               {orderType === "dine_in" && (
                 <div className="relative">
-                  <Armchair className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#E8501E]" aria-hidden="true" />
+                  <Armchair className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#8C4A2F]" aria-hidden="true" />
                   <select
                     aria-label="Select table"
                     value={tableId}
                     onChange={(e) => setTableId(e.target.value)}
-                    className="sticker-btn min-h-[48px] rounded-full bg-[#FFFFFF] pl-9 pr-3 text-sm font-extrabold text-[#26221F]"
+                    className="sticker-btn min-h-[48px] rounded-full bg-[#FFFFFF] pl-9 pr-3 text-sm font-extrabold text-[#1C1917]"
                   >
                     {tables.map((t) => (
                       <option key={t.id} value={t.id}>
-                        {t.code} · 👥{t.seats}
+                        {t.code} · {t.seats}
                       </option>
                     ))}
                   </select>
@@ -984,22 +984,22 @@ export function PosTerminal() {
 
             <div className="flex items-center gap-3">
               <div className="relative">
-                <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-[#77675A]" />
+                <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-[#78716C]" />
                 <input
                   ref={searchRef}
                   type="search"
                   aria-label="Search menu"
-                  placeholder="🔍 …  ( / )"
+                  placeholder=" …  ( / )"
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
-                  className="sticker-card min-h-[48px] w-44 rounded-full pl-11 pr-3 text-sm font-bold text-[#26221F] placeholder:text-[#B49B82] sm:w-64"
+                  className="sticker-card min-h-[48px] w-44 rounded-full pl-11 pr-3 text-sm font-bold text-[#1C1917] placeholder:text-[#A8A29E] sm:w-64"
                 />
               </div>
-              <div className="hidden items-center gap-2 text-xs font-bold text-[#77675A] lg:flex">
+              <div className="hidden items-center gap-2 text-xs font-bold text-[#78716C] lg:flex">
                 <Clock className="h-4 w-4" aria-hidden="true" />
                 <span>{clockLabel}</span>
                 <span
-                  className="inline-block h-2.5 w-2.5 rounded-full border border-[#26221F]"
+                  className="inline-block h-2.5 w-2.5 rounded-full border border-[#1C1917]"
                   style={{ backgroundColor: dotHex }}
                   title={ONLINE_STATUS_STYLE[onlineState].label}
                 />
@@ -1010,37 +1010,37 @@ export function PosTerminal() {
           {orderType !== "dine_in" && (
             <div className="grid gap-2 px-4 pt-3 sm:grid-cols-3 sm:px-5">
               <div className="relative">
-                <User className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#77675A]" aria-hidden="true" />
+                <User className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#78716C]" aria-hidden="true" />
                 <input
                   type="text"
                   aria-label="Customer name (optional)"
-                  placeholder="👤 Name (optional)"
+                  placeholder=" Name (optional)"
                   value={customerName}
                   onChange={(e) => setCustomerName(e.target.value)}
-                  className="sticker-card min-h-[44px] w-full rounded-full py-2 pl-10 pr-3 text-sm font-bold text-[#26221F]"
+                  className="sticker-card min-h-[44px] w-full rounded-full py-2 pl-10 pr-3 text-sm font-bold text-[#1C1917]"
                 />
               </div>
               <div className="relative">
-                <Phone className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#77675A]" aria-hidden="true" />
+                <Phone className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#78716C]" aria-hidden="true" />
                 <input
                   type="tel"
                   aria-label="Phone (optional)"
-                  placeholder="📞 Phone (optional)"
+                  placeholder=" Phone (optional)"
                   value={customerPhone}
                   onChange={(e) => setCustomerPhone(e.target.value)}
-                  className="sticker-card min-h-[44px] w-full rounded-full py-2 pl-10 pr-3 text-sm font-bold text-[#26221F]"
+                  className="sticker-card min-h-[44px] w-full rounded-full py-2 pl-10 pr-3 text-sm font-bold text-[#1C1917]"
                 />
               </div>
               {orderType === "delivery" && (
                 <div className="relative">
-                  <MapPin className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#77675A]" aria-hidden="true" />
+                  <MapPin className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#78716C]" aria-hidden="true" />
                   <input
                     type="text"
                     aria-label="Address (optional)"
-                    placeholder="📍 Address (optional)"
+                    placeholder=" Address (optional)"
                     value={customerAddress}
                     onChange={(e) => setCustomerAddress(e.target.value)}
-                    className="sticker-card min-h-[44px] w-full rounded-full py-2 pl-10 pr-3 text-sm font-bold text-[#26221F]"
+                    className="sticker-card min-h-[44px] w-full rounded-full py-2 pl-10 pr-3 text-sm font-bold text-[#1C1917]"
                   />
                 </div>
               )}
@@ -1055,11 +1055,11 @@ export function PosTerminal() {
               aria-pressed={selectedCategory === "all"}
               className={`flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-full border-2 px-4 text-sm font-extrabold transition ${
                 selectedCategory === "all"
-                  ? "-rotate-1 border-[#26221F] bg-[#E8501E] text-[#FFFFFF] shadow-[3px_3px_0_#26221F]"
-                  : "sticker-btn bg-[#FFFFFF] text-[#26221F]"
+                  ? "-rotate-1 border-[#1C1917] bg-[#8C4A2F] text-[#FFFFFF]"
+                  : "sticker-btn bg-[#FFFFFF] text-[#1C1917]"
               }`}
             >
-              <span aria-hidden="true">✨</span> All
+              <span aria-hidden="true"></span> All
             </button>
             {categories.map((cat) => (
               <button
@@ -1069,8 +1069,8 @@ export function PosTerminal() {
                 aria-pressed={selectedCategory === cat.id}
                 className={`flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-full border-2 px-4 text-sm font-extrabold transition ${
                   selectedCategory === cat.id
-                    ? "-rotate-1 border-[#26221F] bg-[#E8501E] text-[#FFFFFF] shadow-[3px_3px_0_#26221F]"
-                    : "sticker-btn bg-[#FFFFFF] text-[#26221F]"
+                    ? "-rotate-1 border-[#1C1917] bg-[#8C4A2F] text-[#FFFFFF]"
+                    : "sticker-btn bg-[#FFFFFF] text-[#1C1917]"
                 }`}
               >
                 <span aria-hidden="true">{foodEmoji(cat.name)}</span> {cat.name}
@@ -1084,7 +1084,7 @@ export function PosTerminal() {
               aria-live="polite"
               className="sticker-card mx-4 flex items-center justify-between gap-2 bg-[#FEF3C7] px-3 py-2 text-sm font-bold text-[#92400E] sm:mx-5"
             >
-              <span>🔔 {notice}</span>
+              <span> {notice}</span>
               <button
                 type="button"
                 onClick={() => setNotice(null)}
@@ -1099,7 +1099,7 @@ export function PosTerminal() {
           {/* Menu Grid */}
           <div className="flex-1 overflow-y-auto p-4 pb-40 pt-1 sm:px-5 md:pb-4">
             {filteredItems.length === 0 ? (
-              <EmptyState emoji="🔍" title="No dishes found" hint="Try another search or category" />
+              <EmptyState emoji="" title="No dishes found" hint="Try another search or category" />
             ) : (
               <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
                 {filteredItems.map((item) => (
@@ -1127,22 +1127,22 @@ export function PosTerminal() {
                       ) : (
                         <FoodSticker name={item.name} className="text-5xl drop-shadow-[2px_2px_0_rgba(38,34,31,0.25)]" />
                       )}
-                      <span className="sticker-badge absolute bottom-2 left-2 flex items-center gap-0.5 bg-[#FFFFFF] px-1.5 py-0.5 text-[11px] font-extrabold text-[#26221F]">
+                      <span className="sticker-badge absolute bottom-2 left-2 flex items-center gap-0.5 bg-[#FFFFFF] px-1.5 py-0.5 text-[11px] font-extrabold text-[#1C1917]">
                         <Clock className="h-3 w-3" aria-hidden="true" />
                         {item.prepMinutes}m
                       </span>
                       {!item.isAvailable && (
-                        <span className="sticker-badge absolute right-2 top-2 rotate-6 bg-[#EF4444] px-2 py-0.5 text-[11px] font-black text-[#FFFFFF]">
-                          86&apos;d 🚫
+                        <span className="sticker-badge absolute right-2 top-2 bg-[#EF4444] px-2 py-0.5 text-[11px] font-black text-[#FFFFFF]">
+                          86&apos;d 
                         </span>
                       )}
                     </div>
                     <div className="p-2.5">
-                      <div className="line-clamp-2 min-h-[2.5em] text-sm font-extrabold leading-tight text-[#26221F]">
+                      <div className="line-clamp-2 min-h-[2.5em] text-sm font-extrabold leading-tight text-[#1C1917]">
                         {item.name}
                       </div>
                       <div className="mt-1.5">
-                        <span className="sticker-badge inline-block bg-[#FFC531] px-2 py-0.5 text-sm font-black text-[#26221F]">
+                        <span className="sticker-badge inline-block bg-[#B08D57] px-2 py-0.5 text-sm font-black text-[#1C1917]">
                           {formatMoney(item.priceCents, settings.currency)}
                         </span>
                       </div>
@@ -1155,7 +1155,7 @@ export function PosTerminal() {
         </div>
 
         {/* Desktop Cart */}
-        <aside className="hidden w-80 shrink-0 border-l-[3px] border-[#26221F] md:block lg:w-96">
+        <aside className="hidden w-80 shrink-0 border-l-[3px] border-[#1C1917] md:block lg:w-96">
           {cartPanel}
         </aside>
       </div>
@@ -1166,12 +1166,12 @@ export function PosTerminal() {
           type="button"
           onClick={() => setMobileCartOpen(true)}
           aria-label={`Open current order, ${totalItemCount} items, ${formatMoney(totals.totalCents, settings.currency)}`}
-          className="sticker-btn flex min-h-[54px] w-full items-center justify-between rounded-full bg-[#E8501E] px-5 text-base font-black text-[#FFFFFF]"
+          className="sticker-btn flex min-h-[54px] w-full items-center justify-between rounded-full bg-[#8C4A2F] px-5 text-base font-black text-[#FFFFFF]"
         >
           <span className="flex items-center gap-2">
             <ShoppingCart className="h-5 w-5" aria-hidden="true" />
-            🧾
-            <span className="sticker-badge bg-[#FFC531] px-2 py-0.5 text-sm text-[#26221F]">{totalItemCount}</span>
+            
+            <span className="sticker-badge bg-[#B08D57] px-2 py-0.5 text-sm text-[#1C1917]">{totalItemCount}</span>
           </span>
           <span>{formatMoney(totals.totalCents, settings.currency)}</span>
         </button>
@@ -1183,15 +1183,15 @@ export function PosTerminal() {
           role="dialog"
           aria-modal="true"
           aria-label="Current order cart"
-          className="fixed inset-0 z-50 flex flex-col justify-end bg-[#26221F]/60 md:hidden"
+          className="fixed inset-0 z-50 flex flex-col justify-end bg-[#1C1917]/60 md:hidden"
         >
-          <div className="pop-in max-h-[88vh] overflow-hidden rounded-t-[28px] border-t-[3px] border-[#26221F] bg-[#FFFFFF]">
+          <div className="pop-in max-h-[88vh] overflow-hidden rounded-t-[28px] border-t-[3px] border-[#1C1917] bg-[#FFFFFF]">
             <div className="flex justify-end px-2 pt-2">
               <button
                 type="button"
                 aria-label="Close cart"
                 onClick={() => setMobileCartOpen(false)}
-                className="sticker-btn flex min-h-[40px] min-w-[40px] items-center justify-center rounded-full bg-[#FFC531] text-[#26221F]"
+                className="sticker-btn flex min-h-[40px] min-w-[40px] items-center justify-center rounded-full bg-[#B08D57] text-[#1C1917]"
               >
                 <X className="h-5 w-5" />
               </button>
@@ -1207,23 +1207,23 @@ export function PosTerminal() {
           role="dialog"
           aria-modal="true"
           aria-labelledby="modifier-modal-title"
-          className="fixed inset-0 z-50 flex items-center justify-center bg-[#26221F]/60 p-4"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#1C1917]/60 p-4"
         >
           <div className="sticker-card pop-in w-full max-w-sm p-5">
             <div className="flex items-start justify-between gap-2">
               <div className="flex items-center gap-3">
                 <span
-                  className="sticker-badge flex h-14 w-14 -rotate-3 items-center justify-center"
+                  className="sticker-badge flex h-14 w-14 items-center justify-center"
                   style={{ backgroundColor: tileTone(modifierItem.name) }}
                   aria-hidden="true"
                 >
                   <FoodSticker name={modifierItem.name} className="text-3xl" />
                 </span>
                 <div>
-                  <h2 id="modifier-modal-title" className="text-base font-black text-[#26221F]">
+                  <h2 id="modifier-modal-title" className="text-base font-black text-[#1C1917]">
                     {modifierItem.name}
                   </h2>
-                  <p className="text-xs font-bold text-[#77675A]">
+                  <p className="text-xs font-bold text-[#78716C]">
                     {formatMoney(modifierItem.priceCents, settings.currency)}
                   </p>
                 </div>
@@ -1232,7 +1232,7 @@ export function PosTerminal() {
                 type="button"
                 aria-label="Close modifiers"
                 onClick={() => setModifierItem(null)}
-                className="sticker-btn flex min-h-[40px] min-w-[40px] items-center justify-center rounded-full bg-[#FFFFFF] text-[#26221F]"
+                className="sticker-btn flex min-h-[40px] min-w-[40px] items-center justify-center rounded-full bg-[#FFFFFF] text-[#1C1917]"
               >
                 <X className="h-5 w-5" />
               </button>
@@ -1244,8 +1244,8 @@ export function PosTerminal() {
                 return (
                   <label
                     key={mod.id}
-                    className={`flex min-h-[48px] cursor-pointer items-center justify-between rounded-2xl border-2 border-[#26221F] px-3 py-2 text-sm transition ${
-                      checked ? "bg-[#FFC531] shadow-[3px_3px_0_#26221F]" : "bg-[#FFFFFF]"
+                    className={`flex min-h-[48px] cursor-pointer items-center justify-between rounded-2xl border-2 border-[#1C1917] px-3 py-2 text-sm transition ${
+                      checked ? "bg-[#B08D57]" : "bg-[#FFFFFF]"
                     }`}
                   >
                     <span className="flex items-center gap-2.5">
@@ -1259,14 +1259,14 @@ export function PosTerminal() {
                               : [...prev, mod.id]
                           )
                         }
-                        className="h-5 w-5 accent-[#E8501E]"
+                        className="h-5 w-5 accent-[#8C4A2F]"
                       />
-                      <span className="font-extrabold text-[#26221F]">{mod.name}</span>
+                      <span className="font-extrabold text-[#1C1917]">{mod.name}</span>
                     </span>
-                    <span className="sticker-badge bg-[#FFFFFF] px-2 py-0.5 text-xs font-black text-[#26221F]">
+                    <span className="sticker-badge bg-[#FFFFFF] px-2 py-0.5 text-xs font-black text-[#1C1917]">
                       {mod.priceDeltaCents > 0
                         ? `+${formatMoney(mod.priceDeltaCents, settings.currency)}`
-                        : "🎁"}
+                        : ""}
                     </span>
                   </label>
                 );
@@ -1274,8 +1274,8 @@ export function PosTerminal() {
             </div>
 
             <div className="mt-3">
-              <label htmlFor="line-note" className="mb-1 block text-xs font-bold text-[#77675A]">
-                📝 Note
+              <label htmlFor="line-note" className="mb-1 block text-xs font-bold text-[#78716C]">
+                 Note
               </label>
               <input
                 id="line-note"
@@ -1283,7 +1283,7 @@ export function PosTerminal() {
                 value={lineNote}
                 onChange={(e) => setLineNote(e.target.value)}
                 placeholder="No ice, allergies, extra sauce…"
-                className="min-h-[44px] w-full rounded-full border-2 border-[#26221F] px-3 text-sm font-bold text-[#26221F]"
+                className="min-h-[44px] w-full rounded-full border-2 border-[#1C1917] px-3 text-sm font-bold text-[#1C1917]"
               />
             </div>
 
@@ -1296,7 +1296,7 @@ export function PosTerminal() {
                 addLineToCart(modifierItem, mods, lineNote);
                 setModifierItem(null);
               }}
-              className="sticker-btn mt-4 flex min-h-[50px] w-full items-center justify-center gap-2 rounded-full bg-[#E8501E] px-4 text-base font-black text-[#FFFFFF]"
+              className="sticker-btn mt-4 flex min-h-[50px] w-full items-center justify-center gap-2 rounded-full bg-[#8C4A2F] px-4 text-base font-black text-[#FFFFFF]"
             >
               <Plus className="h-5 w-5" aria-hidden="true" />
               Add{chosenModIds.length > 0 ? ` (${chosenModIds.length})` : ""}
@@ -1311,31 +1311,31 @@ export function PosTerminal() {
           role="dialog"
           aria-modal="true"
           aria-labelledby="order-placed-title"
-          className="fixed inset-0 z-50 flex items-center justify-center bg-[#26221F]/60 p-4"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#1C1917]/60 p-4"
         >
           <div className="sticker-card pop-in w-full max-w-xs p-6 text-center">
-            <span className="sticker-badge mx-auto flex h-20 w-20 rotate-3 items-center justify-center bg-[#DCFCE7] text-4xl" aria-hidden="true">
-              {confirmation.queuedOffline ? "📴" : "🎉"}
+            <span className="sticker-badge mx-auto flex h-20 w-20 items-center justify-center bg-[#DCFCE7] text-4xl" aria-hidden="true">
+              {confirmation.queuedOffline ? "" : ""}
             </span>
-            <CheckCircle2 className="mx-auto mt-2 h-8 w-8 text-[#149A4C]" aria-hidden="true" />
-            <h2 id="order-placed-title" className="mt-1 text-xl font-black text-[#26221F]">
-              {confirmation.queuedOffline ? "Saved offline" : "Order fired! 🔥"}
+            <CheckCircle2 className="mx-auto mt-2 h-8 w-8 text-[#3F7A52]" aria-hidden="true" />
+            <h2 id="order-placed-title" className="mt-1 text-xl font-black text-[#1C1917]">
+              {confirmation.queuedOffline ? "Saved offline" : "Order fired! "}
             </h2>
             {confirmation.orderNumber && (
-              <div className="mt-1 text-sm font-extrabold text-[#77675A]">
+              <div className="mt-1 text-sm font-extrabold text-[#78716C]">
                 #{confirmation.orderNumber}
               </div>
             )}
             {confirmation.tableCode && (
-              <span className="sticker-badge mt-2 inline-flex items-center gap-1 bg-[#FFC531] px-3 py-1 text-xs font-black text-[#26221F]">
+              <span className="sticker-badge mt-2 inline-flex items-center gap-1 bg-[#B08D57] px-3 py-1 text-xs font-black text-[#1C1917]">
                 <Armchair className="h-3.5 w-3.5" aria-hidden="true" />
                 {confirmation.tableCode}
               </span>
             )}
-            <div className="sticker-badge mt-3 inline-block bg-[#FFF6E9] px-3 py-1 text-lg font-black text-[#26221F]">
-              💰 {formatMoney(confirmation.totalCents, settings.currency)}
+            <div className="sticker-badge mt-3 inline-block bg-[#FAF7F2] px-3 py-1 text-lg font-black text-[#1C1917]">
+               {formatMoney(confirmation.totalCents, settings.currency)}
             </div>
-            <div className="mt-2 flex items-center justify-center gap-1 text-xs font-bold text-[#77675A]">
+            <div className="mt-2 flex items-center justify-center gap-1 text-xs font-bold text-[#78716C]">
               <Clock className="h-3.5 w-3.5" aria-hidden="true" />
               <span>≈ {confirmation.etaMinutes} min</span>
             </div>
@@ -1343,7 +1343,7 @@ export function PosTerminal() {
               <button
                 type="button"
                 onClick={() => setConfirmation(null)}
-                className="sticker-btn flex min-h-[48px] w-full items-center justify-center gap-2 rounded-full bg-[#FFC531] text-base font-black text-[#26221F]"
+                className="sticker-btn flex min-h-[48px] w-full items-center justify-center gap-2 rounded-full bg-[#B08D57] text-base font-black text-[#1C1917]"
               >
                 <Plus className="h-5 w-5" aria-hidden="true" />
                 New order
@@ -1352,10 +1352,10 @@ export function PosTerminal() {
                 <button
                   type="button"
                   onClick={handlePrintPreview}
-                  className="sticker-btn flex min-h-[44px] w-full items-center justify-center gap-2 rounded-full bg-[#FFFFFF] text-sm font-extrabold text-[#26221F]"
+                  className="sticker-btn flex min-h-[44px] w-full items-center justify-center gap-2 rounded-full bg-[#FFFFFF] text-sm font-extrabold text-[#1C1917]"
                 >
                   <Printer className="h-4 w-4" aria-hidden="true" />
-                  🖨️ Receipt
+                   Receipt
                 </button>
               )}
             </div>

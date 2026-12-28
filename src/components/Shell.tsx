@@ -282,19 +282,19 @@ export function Shell({
     .join("")
     .toUpperCase();
 
-  const statusBadge = (
+  const statusLine = (
     <span
-      className="sticker-badge inline-flex items-center gap-1.5 bg-[#FFFFFF] px-2 py-1 text-[11px] font-extrabold text-[#26221F]"
+      className="inline-flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-[#A8A29E]"
       title={`${statusMeta.label}${outboxCount > 0 ? ` (${outboxCount} queued)` : ""}`}
       aria-live="polite"
     >
       <span
-        className="inline-block h-2.5 w-2.5 rounded-full border border-[#26221F]"
+        className="inline-block h-1.5 w-1.5 rounded-full"
         style={{ backgroundColor: statusMeta.dotHex }}
       />
-      {onlineState === "offline" ? "📴" : onlineState === "syncing" ? "🔄" : "🟢"}
+      {statusMeta.label}
       {outboxCount > 0 && (
-        <span className="rounded-full bg-[#E8501E] px-1.5 text-[10px] font-black text-[#FFFFFF]">
+        <span className="rounded-full bg-[#B08D57] px-1.5 py-px text-[10px] font-bold tracking-normal text-[#17130E]">
           {outboxCount}
         </span>
       )}
@@ -317,15 +317,25 @@ export function Shell({
       }}
     >
       <div className="flex min-h-[100dvh] flex-col md:flex-row">
-        {/* Desktop icon rail */}
-        <aside className="sticky top-0 hidden h-screen w-[92px] shrink-0 flex-col items-center bg-[#26221F] py-4 text-[#FFFFFF] md:flex">
-          <Link href="/pos" aria-label={settings.name} title={settings.name} className="wiggle-hover mb-1 block -rotate-3">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/icon.svg" alt="" width={52} height={52} className="rounded-2xl" />
-          </Link>
-          <div className="mb-4 mt-2 scale-90">{statusBadge}</div>
+        {/* Desktop sidebar */}
+        <aside className="sticky top-0 hidden h-screen w-60 shrink-0 flex-col bg-[#17130E] text-[#FAF7F2] md:flex">
+          <div className="px-6 pb-6 pt-7">
+            <Link href="/pos" aria-label={settings.name} className="flex items-center gap-3">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/icon.svg" alt="" width={40} height={40} className="rounded-lg" />
+              <span className="min-w-0">
+                <span className="font-display block truncate text-lg font-semibold leading-tight tracking-wide">
+                  {settings.name}
+                </span>
+                <span className="mt-1 block h-px w-8 bg-[#B08D57]" aria-hidden="true" />
+              </span>
+            </Link>
+          </div>
 
-          <nav aria-label="Primary" className="flex flex-1 flex-col items-center gap-1.5 overflow-y-auto">
+          <p className="px-6 pb-2 text-[10px] font-semibold uppercase tracking-[0.24em] text-[#B08D57]">
+            Service
+          </p>
+          <nav aria-label="Primary" className="flex-1 space-y-0.5 overflow-y-auto px-3">
             {visibleNav.map((item) => {
               const Icon = item.icon;
               const active = pathname.startsWith(item.href);
@@ -333,86 +343,95 @@ export function Shell({
                 <Link
                   key={item.href}
                   href={item.href}
-                  aria-label={item.label}
                   aria-current={active ? "page" : undefined}
-                  title={item.label}
-                  className={`flex min-h-[56px] w-16 flex-col items-center justify-center gap-0.5 rounded-2xl border-2 transition ${
+                  className={`relative flex min-h-[44px] items-center gap-3 rounded-lg px-3.5 text-sm transition ${
                     active
-                      ? "-rotate-2 border-[#26221F] bg-[#FFC531] text-[#26221F] shadow-[3px_3px_0_#E8501E]"
-                      : "border-transparent text-[#E7DCCB] hover:bg-[#FFFFFF]/10 hover:text-[#FFFFFF]"
+                      ? "bg-[#FFFFFF]/[0.06] font-semibold text-[#FAF7F2]"
+                      : "font-medium text-[#A8A29E] hover:bg-[#FFFFFF]/[0.04] hover:text-[#FAF7F2]"
                   }`}
                 >
-                  <Icon className="h-5 w-5" />
-                  <span className="text-[9px] font-extrabold uppercase tracking-wide">{item.short}</span>
+                  {active && (
+                    <span className="absolute left-0 top-1/2 h-5 w-[2px] -translate-y-1/2 rounded-full bg-[#B08D57]" aria-hidden="true" />
+                  )}
+                  <Icon className={`h-[18px] w-[18px] shrink-0 ${active ? "text-[#B08D57]" : ""}`} />
+                  <span>{item.label}</span>
                 </Link>
               );
             })}
           </nav>
 
-          <div className="mt-2 flex flex-col items-center gap-2">
+          <div className="border-t border-[#FFFFFF]/10 px-6 py-4">{statusLine}</div>
+
+          <div className="flex items-center gap-3 border-t border-[#FFFFFF]/10 px-6 py-5">
             <span
-              className="sticker-badge flex h-10 w-10 items-center justify-center bg-[#E8501E] text-sm font-black text-[#FFFFFF]"
+              className="font-display flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-[#B08D57]/50 text-sm font-semibold text-[#B08D57]"
               title={`${user.name} (${user.role})`}
             >
               {initials}
             </span>
+            <div className="min-w-0 flex-1">
+              <div className="font-display truncate text-sm font-semibold">{user.name}</div>
+              <div className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[#A8A29E]">
+                {user.role}
+              </div>
+            </div>
             <button
               type="button"
               onClick={handleLogout}
               aria-label="Sign out"
               title="Sign out"
-              className="flex min-h-[44px] min-w-[44px] items-center justify-center rounded-xl text-[#E7DCCB] hover:bg-[#FFFFFF]/10 hover:text-[#FFFFFF]"
+              className="flex min-h-[40px] min-w-[40px] items-center justify-center rounded-full text-[#A8A29E] transition hover:bg-[#FFFFFF]/[0.06] hover:text-[#FAF7F2]"
             >
-              <LogOut className="h-5 w-5" />
+              <LogOut className="h-[18px] w-[18px]" />
             </button>
           </div>
         </aside>
 
         {/* Mobile header */}
-        <header className="sticky top-0 z-40 flex h-14 items-center justify-between border-b-[3px] border-[#26221F] bg-[#FFF6E9] px-3 md:hidden">
-          <div className="flex items-center gap-2">
+        <header className="sticky top-0 z-40 flex h-14 items-center justify-between border-b border-[#E9E2D4] bg-[#FAF7F2]/90 px-4 backdrop-blur md:hidden">
+          <div className="flex items-center gap-3">
             <button
               type="button"
               aria-label="Open menu"
               onClick={() => setDrawerOpen(true)}
-              className="sticker-btn flex min-h-[44px] min-w-[44px] items-center justify-center rounded-xl bg-[#FFC531] text-[#26221F]"
+              className="flex min-h-[40px] min-w-[40px] items-center justify-center rounded-full border border-[#E9E2D4] bg-[#FFFFFF] text-[#1C1917]"
             >
               <MenuIcon className="h-5 w-5" />
             </button>
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/icon.svg" alt="" width={34} height={34} className="hidden rounded-lg sm:block" />
-            <span className="text-base font-black text-[#26221F]">{currentTitle}</span>
+            <img src="/icon.svg" alt="" width={30} height={30} className="rounded-md" />
+            <span className="font-display text-lg font-semibold text-[#1C1917]">{currentTitle}</span>
           </div>
-          {statusBadge}
+          <span className="[&>span]:text-[#78716C]">{statusLine}</span>
         </header>
 
         {/* Mobile drawer */}
         {drawerOpen && (
           <div className="fixed inset-0 z-50 flex md:hidden">
             <div
-              className="fixed inset-0 bg-[#26221F]/60"
+              className="fixed inset-0 bg-[#17130E]/60 backdrop-blur-[2px]"
               onClick={() => setDrawerOpen(false)}
             />
             <nav
               aria-label="Mobile navigation"
-              className="pop-in relative z-10 flex w-72 flex-col bg-[#26221F] p-4 text-[#FFFFFF]"
+              className="pop-in relative z-10 flex w-72 flex-col bg-[#17130E] p-6 text-[#FAF7F2]"
             >
-              <div className="mb-4 flex items-center justify-between">
-                <span className="flex items-center gap-2">
+              <div className="mb-6 flex items-center justify-between">
+                <span className="flex items-center gap-3">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src="/icon.svg" alt="" width={36} height={36} className="-rotate-3 rounded-xl" />
-                  <span className="text-base font-black">{settings.name}</span>
+                  <img src="/icon.svg" alt="" width={36} height={36} className="rounded-lg" />
+                  <span className="font-display text-lg font-semibold">{settings.name}</span>
                 </span>
                 <button
                   type="button"
                   aria-label="Close menu"
                   onClick={() => setDrawerOpen(false)}
-                  className="flex min-h-[44px] min-w-[44px] items-center justify-center rounded-xl bg-[#FFFFFF]/10"
+                  className="flex min-h-[40px] min-w-[40px] items-center justify-center rounded-full border border-[#FFFFFF]/15 text-[#A8A29E]"
                 >
                   <X className="h-5 w-5" />
                 </button>
               </div>
-              <div className="flex-1 space-y-2 overflow-y-auto">
+              <div className="flex-1 space-y-0.5 overflow-y-auto">
                 {visibleNav.map((item) => {
                   const Icon = item.icon;
                   const active = pathname.startsWith(item.href);
@@ -422,48 +441,54 @@ export function Shell({
                       href={item.href}
                       aria-current={active ? "page" : undefined}
                       onClick={() => setDrawerOpen(false)}
-                      className={`flex min-h-[52px] items-center gap-3 rounded-2xl border-2 px-3 text-sm font-extrabold ${
+                      className={`relative flex min-h-[48px] items-center gap-3 rounded-lg px-3.5 text-sm ${
                         active
-                          ? "border-[#26221F] bg-[#FFC531] text-[#26221F]"
-                          : "border-transparent text-[#E7DCCB] hover:bg-[#FFFFFF]/10"
+                          ? "bg-[#FFFFFF]/[0.06] font-semibold text-[#FAF7F2]"
+                          : "font-medium text-[#A8A29E]"
                       }`}
                     >
-                      <Icon className="h-5 w-5 shrink-0" />
+                      {active && (
+                        <span className="absolute left-0 top-1/2 h-5 w-[2px] -translate-y-1/2 rounded-full bg-[#B08D57]" aria-hidden="true" />
+                      )}
+                      <Icon className={`h-[18px] w-[18px] shrink-0 ${active ? "text-[#B08D57]" : ""}`} />
                       <span>{item.label}</span>
                     </Link>
                   );
                 })}
               </div>
-              <button
-                type="button"
-                onClick={handleLogout}
-                className="mt-3 flex min-h-[48px] items-center gap-3 rounded-2xl bg-[#FFFFFF]/10 px-3 text-sm font-bold text-[#E7DCCB]"
-              >
-                <LogOut className="h-5 w-5" />
-                <span>
-                  {user.name} · {user.role}
-                </span>
-              </button>
+              <div className="mt-4 border-t border-[#FFFFFF]/10 pt-4">
+                <p className="mb-3 px-1 text-xs font-medium text-[#A8A29E]">
+                  {user.name} · <span className="uppercase tracking-[0.14em]">{user.role}</span>
+                </p>
+                <button
+                  type="button"
+                  onClick={handleLogout}
+                  className="flex min-h-[48px] w-full items-center gap-3 rounded-lg border border-[#FFFFFF]/15 px-3.5 text-sm font-semibold text-[#FAF7F2]"
+                >
+                  <LogOut className="h-[18px] w-[18px] text-[#B08D57]" />
+                  <span>Sign out</span>
+                </button>
+              </div>
             </nav>
           </div>
         )}
 
         {/* Main content */}
-        <div className="flex min-w-0 flex-1 flex-col pb-20 md:pb-0">
+        <div className="flex min-w-0 flex-1 flex-col pb-[72px] md:pb-0">
           {waitingWorker && (
             <div
               role="status"
               aria-live="polite"
-              className="flex items-center justify-between gap-3 border-b-2 border-[#26221F] bg-[#FFC531] px-4 py-2 text-sm font-bold text-[#26221F]"
+              className="flex items-center justify-between gap-3 border-b border-[#E9E2D4] bg-[#F3EEE3] px-4 py-2 text-sm font-medium text-[#1C1917]"
             >
               <span className="flex items-center gap-2">
-                <RefreshCw className="h-4 w-4" />
-                ✨ Update ready — drafts stay safe.
+                <RefreshCw className="h-4 w-4 text-[#B08D57]" />
+                An update is ready. Drafts and the offline queue are preserved.
               </span>
               <button
                 type="button"
                 onClick={() => waitingWorker.postMessage({ type: "SKIP_WAITING" })}
-                className="sticker-btn min-h-[36px] rounded-full bg-[#E8501E] px-3 text-xs font-black text-[#FFFFFF]"
+                className="min-h-[36px] shrink-0 rounded-full bg-[#17130E] px-4 text-xs font-semibold uppercase tracking-[0.1em] text-[#FAF7F2]"
               >
                 Reload
               </button>
@@ -475,7 +500,7 @@ export function Shell({
         {/* Mobile bottom tab bar */}
         <nav
           aria-label="Mobile"
-          className="no-scrollbar fixed inset-x-0 bottom-0 z-40 flex items-stretch gap-1 overflow-x-auto border-t-[3px] border-[#26221F] bg-[#FFF6E9] px-2 py-2 md:hidden"
+          className="fixed inset-x-0 bottom-0 z-40 flex items-stretch border-t border-[#E9E2D4] bg-[#FFFFFF]/95 px-1.5 py-1.5 backdrop-blur md:hidden"
         >
           {visibleNav.map((item) => {
             const Icon = item.icon;
@@ -486,14 +511,13 @@ export function Shell({
                 href={item.href}
                 aria-label={item.label}
                 aria-current={active ? "page" : undefined}
-                className={`flex min-h-[52px] min-w-[60px] flex-1 flex-col items-center justify-center gap-0.5 rounded-2xl border-2 ${
-                  active
-                    ? "-rotate-1 border-[#26221F] bg-[#FFC531] text-[#26221F] shadow-[2px_2px_0_#26221F]"
-                    : "border-transparent text-[#77675A]"
+                className={`flex min-h-[52px] min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-lg ${
+                  active ? "text-[#1C1917]" : "text-[#A8A29E]"
                 }`}
               >
-                <Icon className="h-5 w-5" />
-                <span className="text-[9px] font-extrabold uppercase">{item.short}</span>
+                <span className={`h-1 w-1 rounded-full ${active ? "bg-[#B08D57]" : "bg-transparent"}`} aria-hidden="true" />
+                <Icon className={`h-5 w-5 ${active ? "text-[#B08D57]" : ""}`} />
+                <span className={`text-[10px] ${active ? "font-semibold" : "font-medium"}`}>{item.short}</span>
               </Link>
             );
           })}

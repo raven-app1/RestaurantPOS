@@ -9,6 +9,7 @@ import {
   PauseCircle,
   Sparkles,
   Undo2,
+  UtensilsCrossed,
   XCircle,
 } from "lucide-react";
 import {
@@ -17,40 +18,15 @@ import {
   type PaymentStatus,
 } from "@/lib/status.ts";
 
-/* ---------- Food stickers (emoji art direction, per user request) ---------- */
+/* ---------- Dish monogram (replaces food stickers) ---------- */
 
-const FOOD_EMOJI: Array<[string, string]> = [
-  ["burger", "🍔"], ["pizza", "🍕"], ["sushi", "🍣"], ["sashimi", "🍣"], ["ramen", "🍜"],
-  ["noodle", "🍜"], ["pasta", "🍝"], ["spaghetti", "🍝"], ["taco", "🌮"], ["burrito", "🌯"],
-  ["wrap", "🌯"], ["salad", "🥗"], ["soup", "🍲"], ["stew", "🍲"], ["curry", "🍛"],
-  ["rice", "🍛"], ["steak", "🥩"], ["beef", "🥩"], ["pork", "🍖"], ["chicken", "🍗"],
-  ["duck", "🦆"], ["fish", "🐟"], ["salmon", "🐟"], ["shrimp", "🦐"], ["prawn", "🦐"],
-  ["crab", "🦀"], ["lobster", "🦞"], ["fries", "🍟"], ["sandwich", "🥪"], ["toast", "🍞"],
-  ["egg", "🍳"], ["breakfast", "🍳"], ["pancake", "🥞"], ["waffle", "🧇"], ["bowl", "🥣"],
-  ["dumpling", "🥟"], ["bao", "🥟"], ["dim sum", "🥟"], ["cake", "🍰"], ["dessert", "🍰"],
-  ["pie", "🥧"], ["cookie", "🍪"], ["brownie", "🍫"], ["chocolate", "🍫"], ["ice cream", "🍦"],
-  ["gelato", "🍦"], ["coffee", "☕"], ["latte", "☕"], ["cappuccino", "☕"], ["tea", "🍵"],
-  ["matcha", "🍵"], ["juice", "🧃"], ["smoothie", "🥤"], ["shake", "🥤"], ["soda", "🥤"],
-  ["cola", "🥤"], ["beer", "🍺"], ["wine", "🍷"], ["cocktail", "🍹"], ["mojito", "🍹"],
-  ["avocado", "🥑"], ["cheese", "🧀"], ["bread", "🍞"], ["croissant", "🥐"], ["pretzel", "🥨"],
-  ["popcorn", "🍿"], ["donut", "🍩"], ["doughnut", "🍩"], ["fruit", "🍎"], ["berry", "🍓"],
-  ["mango", "🥭"], ["lemon", "🍋"], ["peach", "🍑"], ["grape", "🍇"], ["watermelon", "🍉"],
-  ["banana", "🍌"], ["pineapple", "🍍"], ["boba", "🧋"], ["milk tea", "🧋"], ["bubble", "🧋"],
-];
-
-const FOOD_POOL = ["🍔", "🍕", "🌮", "🍜", "🥗", "🍰", "☕", "🍟", "🥪", "🍩", "🍦", "🍗"];
-
-export function foodEmoji(name: string): string {
-  const n = name.toLowerCase();
-  for (const [key, emoji] of FOOD_EMOJI) {
-    if (n.includes(key)) return emoji;
-  }
-  let hash = 0;
-  for (let i = 0; i < n.length; i++) hash = (hash * 31 + n.charCodeAt(i)) >>> 0;
-  return FOOD_POOL[hash % FOOD_POOL.length]!;
+/** @deprecated Luxury redesign: dish tiles use a serif monogram, not emoji. */
+export function foodEmoji(_name: string): string {
+  void _name;
+  return "";
 }
 
-const TILE_TONES = ["#FFEDCB", "#FFE3D3", "#DCFCE7", "#DBEAFE", "#FCE7F3", "#FEF3C7"];
+const TILE_TONES = ["#F5EFE3", "#EFE7DA", "#E9EDE4", "#F3E9E2", "#EAEFF1", "#F7F1E5"];
 
 export function tileTone(name: string): string {
   let hash = 0;
@@ -58,15 +34,26 @@ export function tileTone(name: string): string {
   return TILE_TONES[hash % TILE_TONES.length]!;
 }
 
+/** Elegant serif initial(s) used where a dish photo is absent. */
 export function FoodSticker({ name, className = "text-4xl" }: { name: string; className?: string }) {
+  const initials = name
+    .trim()
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((w) => w[0])
+    .join("")
+    .toUpperCase();
   return (
-    <span aria-hidden="true" className={`inline-block select-none ${className}`}>
-      {foodEmoji(name)}
+    <span
+      aria-hidden="true"
+      className={`font-display inline-block select-none font-semibold tracking-wide text-[#1C1917]/70 ${className}`}
+    >
+      {initials || <UtensilsCrossed className="h-6 w-6" />}
     </span>
   );
 }
 
-/* ---------- Status stickers ---------- */
+/* ---------- Status pills ---------- */
 
 const KITCHEN_ICONS: Record<KitchenStatus | "overdue", LucideIcon> = {
   new: Sparkles,
@@ -92,7 +79,7 @@ export function KitchenPill({
   const Icon = KITCHEN_ICONS[key];
   return (
     <span
-      className={`sticker-badge inline-flex items-center gap-1 px-2.5 py-1 text-xs font-extrabold ${className}`}
+      className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-semibold uppercase tracking-[0.08em] ${className}`}
       style={{ backgroundColor: meta.bgHex, color: meta.textHex }}
     >
       <Icon className="h-3.5 w-3.5" aria-hidden="true" />
@@ -123,7 +110,7 @@ export function PayPill({ status, className = "" }: { status: PaymentStatus; cla
   const label = { unpaid: "Unpaid", partially_paid: "Partial", paid: "Paid", refunded: "Refunded", voided: "Voided" }[status];
   return (
     <span
-      className={`sticker-badge inline-flex items-center gap-1 px-2 py-0.5 text-[11px] font-extrabold ${className}`}
+      className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-semibold uppercase tracking-[0.08em] ${className}`}
       style={{ backgroundColor: tone.bg, color: tone.fg }}
     >
       <Icon className="h-3 w-3" aria-hidden="true" />
@@ -136,7 +123,6 @@ export function PayPill({ status, className = "" }: { status: PaymentStatus; cla
 
 export function PageHead({
   icon: Icon,
-  emoji,
   title,
   hint,
   children,
@@ -148,29 +134,28 @@ export function PageHead({
   children?: React.ReactNode;
 }) {
   return (
-    <div className="flex flex-wrap items-center justify-between gap-3">
-      <div className="flex items-center gap-3">
-        <span className="sticker-badge flex h-12 w-12 -rotate-3 items-center justify-center bg-[#FFC531] text-2xl" aria-hidden="true">
-          {emoji ?? (Icon ? <Icon className="h-6 w-6 text-[#26221F]" /> : null)}
-        </span>
-        <div>
-          <h1 className="text-xl font-black tracking-tight text-[#26221F]">{title}</h1>
-          {hint && <p className="text-xs font-medium text-[#77675A]">{hint}</p>}
+    <div className="flex flex-wrap items-end justify-between gap-3">
+      <div>
+        <div className="mb-1.5 flex items-center gap-2" aria-hidden="true">
+          <span className="h-px w-8 bg-[#B08D57]" />
+          {Icon && <Icon className="h-4 w-4 text-[#B08D57]" />}
         </div>
+        <h1 className="font-display text-[28px] font-semibold leading-tight text-[#1C1917]">{title}</h1>
+        {hint && <p className="mt-0.5 text-[13px] font-medium text-[#78716C]">{hint}</p>}
       </div>
       {children && <div className="flex flex-wrap items-center gap-2">{children}</div>}
     </div>
   );
 }
 
-export function EmptyState({ emoji, title, hint }: { emoji: string; title: string; hint?: string }) {
+export function EmptyState({ title, hint }: { emoji: string; title: string; hint?: string }) {
   return (
-    <div className="flex flex-col items-center justify-center gap-2 py-12 text-center">
-      <span className="sticker-badge flex h-20 w-20 rotate-3 items-center justify-center bg-[#FFEDCB] text-4xl" aria-hidden="true">
-        {emoji}
+    <div className="flex flex-col items-center justify-center gap-2 py-14 text-center">
+      <span className="flex h-16 w-16 items-center justify-center rounded-full border border-[#E9E2D4] bg-[#FAF7F2]" aria-hidden="true">
+        <UtensilsCrossed className="h-6 w-6 text-[#B08D57]" />
       </span>
-      <p className="text-base font-extrabold text-[#26221F]">{title}</p>
-      {hint && <p className="max-w-xs text-sm font-medium text-[#77675A]">{hint}</p>}
+      <p className="font-display text-lg font-semibold text-[#1C1917]">{title}</p>
+      {hint && <p className="max-w-xs text-sm font-medium text-[#78716C]">{hint}</p>}
     </div>
   );
 }
@@ -194,7 +179,7 @@ export function IconBtn({
       aria-label={label}
       title={label}
       onClick={onClick}
-      className={`sticker-btn flex min-h-[44px] min-w-[44px] items-center justify-center rounded-xl bg-[#FFFFFF] px-2 text-[#26221F] ${className}`}
+      className={`sticker-btn flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full bg-[#FFFFFF] px-2 text-[#1C1917] ${className}`}
     >
       {children}
     </button>

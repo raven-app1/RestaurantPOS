@@ -4,8 +4,8 @@
   "description": "Responsive restaurant POS, floor plan, kitchen display, and inventory system.",
   "start_url": "/pos",
   "display": "standalone",
-  "background_color": "#F8FAFC",
-  "theme_color": "#111C33",
+  "background_color": "#FAF7F2",
+  "theme_color": "#17130E",
   "icons": [
     {
       "src": "/icon.svg",
