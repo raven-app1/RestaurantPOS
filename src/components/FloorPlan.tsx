@@ -47,8 +47,8 @@ export function FloorPlan({
   return (
     <div className="space-y-4">
       <div
-        className={`grid gap-3 ${
-          compact ? "grid-cols-3 sm:grid-cols-4" : "grid-cols-2 sm:grid-cols-3 lg:grid-cols-4"
+        className={`grid gap-2.5 sm:gap-3 ${
+          compact ? "grid-cols-3 sm:grid-cols-4" : "grid-cols-3 sm:grid-cols-3 lg:grid-cols-4"
         }`}
       >
         {tables.map((table) => {
@@ -62,8 +62,8 @@ export function FloorPlan({
               onClick={() => onSelectTable?.(table)}
               aria-pressed={isSelected}
               aria-label={`Table ${table.code}, ${style.label}, ${table.seats} seats${table.activeOrders.length ? `, ${table.activeOrders.length} active orders` : ""}`}
-              className={`sticker-tile relative flex min-h-[96px] flex-col items-center justify-center rounded-3xl px-3 py-3 text-center ${
-                isSelected ? "-rotate-1 ring-4 ring-[#B08D57]" : ""
+              className={`sticker-tile relative flex min-h-[84px] flex-col items-center justify-center rounded-3xl px-2 py-2.5 text-center sm:min-h-[96px] sm:px-3 sm:py-3 ${
+                isSelected ? " ring-4 ring-gold" : ""
               }`}
               style={{
                 backgroundColor: isSelected ? "#B08D57" : style.bgHex,
@@ -71,18 +71,18 @@ export function FloorPlan({
               }}
             >
               <span
-                className="sticker-badge absolute -right-1.5 -top-1.5 flex h-8 w-8 items-center justify-center bg-[#FFFFFF]"
+                className="sticker-badge absolute -right-1.5 -top-1.5 flex h-8 w-8 items-center justify-center bg-surface"
                 aria-hidden="true"
               >
                 <Icon className="h-4 w-4" />
               </span>
-              <span className="text-2xl font-black leading-none">{table.code}</span>
+              <span className="text-xl font-black leading-none sm:text-2xl">{table.code}</span>
               <span className="mt-1.5 flex items-center gap-1 text-xs font-bold opacity-80">
                 <Users className="h-3.5 w-3.5" aria-hidden="true" />
                 {table.seats}
               </span>
               {table.activeOrders.length > 0 && (
-                <span className="sticker-badge mt-2 inline-flex items-center gap-1 bg-[#1C1917] px-2 py-0.5 text-[11px] font-extrabold text-[#B08D57]">
+                <span className="sticker-badge mt-2 inline-flex items-center gap-1 bg-ink px-2 py-0.5 text-[11px] font-extrabold text-gold">
                   <AlarmClock className="h-3 w-3" aria-hidden="true" />
                   {table.activeOrders.length === 1
                     ? `#${table.activeOrders[0]!.orderNumber}`
@@ -94,17 +94,17 @@ export function FloorPlan({
         })}
       </div>
 
-      <div className="flex flex-wrap items-center gap-2 text-xs font-bold text-[#78716C]">
+      <div className="flex flex-wrap items-center gap-2 text-xs font-bold text-muted">
         {LEGEND_ORDER.map((statusKey) => {
           const meta = TABLE_STATUS_STYLE[statusKey];
           const Icon = STATUS_ICON[statusKey];
           return (
             <span
               key={statusKey}
-              className="sticker-badge inline-flex items-center gap-1.5 bg-[#FFFFFF] px-2.5 py-1 text-[#1C1917]"
+              className="sticker-badge inline-flex items-center gap-1.5 bg-surface px-2.5 py-1 text-ink"
             >
               <span
-                className="inline-block h-2.5 w-2.5 rounded-full border border-[#1C1917]"
+                className="inline-block h-2.5 w-2.5 rounded-full border border-ink"
                 style={{ backgroundColor: meta.dotHex }}
               />
               <Icon className="h-3.5 w-3.5" aria-hidden="true" />

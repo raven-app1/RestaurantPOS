@@ -26,7 +26,7 @@ export function foodEmoji(_name: string): string {
   return "";
 }
 
-const TILE_TONES = ["#F5EFE3", "#EFE7DA", "#E9EDE4", "#F3E9E2", "#EAEFF1", "#F7F1E5"];
+const TILE_TONES = ["var(--tile-1)", "var(--tile-2)", "var(--tile-3)", "var(--tile-4)", "var(--tile-5)", "var(--tile-6)"];
 
 export function tileTone(name: string): string {
   let hash = 0;
@@ -46,7 +46,7 @@ export function FoodSticker({ name, className = "text-4xl" }: { name: string; cl
   return (
     <span
       aria-hidden="true"
-      className={`font-display inline-block select-none font-semibold tracking-wide text-[#1C1917]/70 ${className}`}
+      className={`font-display inline-block select-none font-semibold tracking-wide text-ink/70 ${className}`}
     >
       {initials || <UtensilsCrossed className="h-6 w-6" />}
     </span>
@@ -137,13 +137,13 @@ export function PageHead({
     <div className="flex flex-wrap items-end justify-between gap-3">
       <div>
         <div className="mb-1.5 flex items-center gap-2" aria-hidden="true">
-          <span className="h-px w-8 bg-[#B08D57]" />
-          {Icon && <Icon className="h-4 w-4 text-[#B08D57]" />}
+          <span className="h-px w-8 bg-gold" />
+          {Icon && <Icon className="h-4 w-4 text-gold" />}
         </div>
-        <h1 className="font-display text-[28px] font-semibold leading-tight text-[#1C1917]">{title}</h1>
-        {hint && <p className="mt-0.5 text-[13px] font-medium text-[#78716C]">{hint}</p>}
+        <h1 className="font-display text-[28px] font-semibold leading-tight text-ink">{title}</h1>
+        {hint && <p className="mt-0.5 text-[13px] font-medium text-muted">{hint}</p>}
       </div>
-      {children && <div className="flex flex-wrap items-center gap-2">{children}</div>}
+      {children && <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto">{children}</div>}
     </div>
   );
 }
@@ -151,11 +151,11 @@ export function PageHead({
 export function EmptyState({ title, hint }: { emoji: string; title: string; hint?: string }) {
   return (
     <div className="flex flex-col items-center justify-center gap-2 py-14 text-center">
-      <span className="flex h-16 w-16 items-center justify-center rounded-full border border-[#E9E2D4] bg-[#FAF7F2]" aria-hidden="true">
-        <UtensilsCrossed className="h-6 w-6 text-[#B08D57]" />
+      <span className="flex h-16 w-16 items-center justify-center rounded-full border border-border-subtle bg-canvas" aria-hidden="true">
+        <UtensilsCrossed className="h-6 w-6 text-gold" />
       </span>
-      <p className="font-display text-lg font-semibold text-[#1C1917]">{title}</p>
-      {hint && <p className="max-w-xs text-sm font-medium text-[#78716C]">{hint}</p>}
+      <p className="font-display text-lg font-semibold text-ink">{title}</p>
+      {hint && <p className="max-w-xs text-sm font-medium text-muted">{hint}</p>}
     </div>
   );
 }
@@ -179,7 +179,7 @@ export function IconBtn({
       aria-label={label}
       title={label}
       onClick={onClick}
-      className={`sticker-btn flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full bg-[#FFFFFF] px-2 text-[#1C1917] ${className}`}
+      className={`sticker-btn flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full bg-surface px-2 text-ink ${className}`}
     >
       {children}
     </button>

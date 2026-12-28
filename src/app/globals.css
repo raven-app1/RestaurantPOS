@@ -1,15 +1,59 @@
 @import "tailwindcss";
 
+/* ---- Theme tokens (light ivory / dark noir) ---- */
+:root {
+  --bg: #faf7f2;
+  --surface: #ffffff;
+  --ink: #1c1917;
+  --muted: #78716c;
+  --faint: #a8a29e;
+  --border: #e9e2d4;
+  --sand: #f3eee3;
+  --primary: #8c4a2f;
+  --gold: #b08d57;
+  --navy: #17130e;
+  --tile-1: #f5efe3;
+  --tile-2: #efe7da;
+  --tile-3: #e9ede4;
+  --tile-4: #f3e9e2;
+  --tile-5: #eaeff1;
+  --tile-6: #f7f1e5;
+  color-scheme: light;
+}
+
+[data-theme="dark"] {
+  --bg: #14110d;
+  --surface: #1e1a15;
+  --ink: #f2ede3;
+  --muted: #b4aa9c;
+  --faint: #8a8175;
+  --border: #332e25;
+  --sand: #29241c;
+  --primary: #c08552;
+  --gold: #c6a15b;
+  --navy: #0d0b09;
+  --tile-1: #2b2519;
+  --tile-2: #2e2820;
+  --tile-3: #232a22;
+  --tile-4: #2e2420;
+  --tile-5: #20262a;
+  --tile-6: #2b251c;
+  color-scheme: dark;
+}
+
 @theme inline {
-  --color-navy: #17130e;
-  --color-canvas: #faf7f2;
-  --color-surface: #ffffff;
-  --color-border-subtle: #e9e2d4;
-  --color-neutral-btn: #f3eee3;
-  --color-ink: #1c1917;
-  --color-muted: #78716c;
-  --color-primary: #8c4a2f;
-  --color-gold: #b08d57;
+  --color-navy: var(--navy);
+  --color-canvas: var(--bg);
+  --color-surface: var(--surface);
+  --color-border-subtle: var(--border);
+  --color-neutral-btn: var(--sand);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-faint: var(--faint);
+  --color-primary: var(--primary);
+  --color-gold: var(--gold);
+  --color-ivory: #faf7f2;
+  --color-coal: #17130e;
   --color-status-new: #3b82f6;
   --color-status-preparing: #f59e0b;
   --color-status-ready: #22c55e;
@@ -24,12 +68,17 @@
   box-sizing: border-box;
 }
 
+html {
+  -webkit-tap-highlight-color: transparent;
+}
+
 body {
-  background-color: #faf7f2;
-  color: #1c1917;
+  background-color: var(--bg);
+  color: var(--ink);
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
+  transition: background-color 0.2s ease, color 0.2s ease;
 }
 
 h1,
@@ -51,33 +100,42 @@ textarea {
   touch-action: manipulation;
 }
 
+/* Prevent iOS focus zoom: form controls at least 16px on small screens */
+@media (max-width: 767px) {
+  input,
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
+}
+
 :focus-visible {
-  outline: 2px solid #b08d57;
+  outline: 2px solid var(--gold);
   outline-offset: 2px;
 }
 
 ::selection {
-  background: #b08d57;
+  background: var(--gold);
   color: #ffffff;
 }
 
-/* Legacy class names retained; surfaces are now quiet luxury cards. */
+/* Quiet luxury surfaces (legacy class names retained) */
 .sticker-card {
-  background: #ffffff;
-  border: 1px solid #e9e2d4;
+  background: var(--surface);
+  border: 1px solid var(--border);
   border-radius: 18px;
-  box-shadow: 0 1px 2px rgb(28 25 23 / 0.04), 0 12px 32px -16px rgb(28 25 23 / 0.10);
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.04), 0 12px 32px -16px rgb(0 0 0 / 0.10);
 }
 
 .sticker-btn {
-  border: 1px solid rgb(28 25 23 / 0.14);
-  box-shadow: 0 1px 2px rgb(28 25 23 / 0.05);
+  border: 1px solid rgb(127 115 95 / 0.25);
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.05);
   transition: transform 0.12s ease, box-shadow 0.12s ease, background-color 0.12s ease, border-color 0.12s ease;
 }
 
 .sticker-btn:hover:not(:disabled) {
   transform: translateY(-1px);
-  box-shadow: 0 4px 14px -6px rgb(28 25 23 / 0.18);
+  box-shadow: 0 4px 14px -6px rgb(0 0 0 / 0.18);
 }
 
 .sticker-btn:active:not(:disabled) {
@@ -85,22 +143,22 @@ textarea {
 }
 
 .sticker-badge {
-  border: 1px solid rgb(28 25 23 / 0.10);
+  border: 1px solid var(--border);
   border-radius: 999px;
   box-shadow: none;
 }
 
 .sticker-tile {
-  border: 1px solid #e9e2d4;
+  border: 1px solid var(--border);
   border-radius: 18px;
-  box-shadow: 0 1px 2px rgb(28 25 23 / 0.04), 0 10px 28px -14px rgb(28 25 23 / 0.10);
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.04), 0 10px 28px -14px rgb(0 0 0 / 0.10);
   transition: transform 0.14s ease, box-shadow 0.14s ease, border-color 0.14s ease;
 }
 
 .sticker-tile:hover:not(:disabled) {
   transform: translateY(-2px);
-  border-color: #d8c9a8;
-  box-shadow: 0 4px 8px rgb(28 25 23 / 0.04), 0 18px 36px -16px rgb(28 25 23 / 0.14);
+  border-color: var(--gold);
+  box-shadow: 0 4px 8px rgb(0 0 0 / 0.04), 0 18px 36px -16px rgb(0 0 0 / 0.14);
 }
 
 .sticker-tile:active:not(:disabled) {
@@ -122,6 +180,14 @@ textarea {
 
 .pop-in {
   animation: pop-in 0.22s ease-out;
+}
+
+@media (max-width: 639px) {
+  .sheet-panel {
+    border-radius: 24px 24px 0 0 !important;
+    border-bottom: none !important;
+    width: 100%;
+  }
 }
 
 .no-scrollbar {

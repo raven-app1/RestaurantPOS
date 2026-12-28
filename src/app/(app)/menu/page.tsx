@@ -108,7 +108,7 @@ export default function MenuPage() {
     categories.find((c) => c.id === id)?.name ?? "Uncategorized";
 
   const inputCls =
-    "min-h-[48px] w-full rounded-full border-2 border-[#1C1917] bg-[#FFFFFF] px-4 text-sm font-bold text-[#1C1917]";
+    "min-h-[48px] w-full rounded-full border-2 border-ink bg-surface px-4 text-sm font-bold text-ink";
 
   return (
     <div className="mx-auto max-w-6xl space-y-4 p-4">
@@ -117,7 +117,7 @@ export default function MenuPage() {
           type="button"
           onClick={() => setShowCreate((v) => !v)}
           aria-pressed={showCreate}
-          className="sticker-btn flex min-h-[48px] items-center gap-1.5 rounded-full bg-[#8C4A2F] px-4 text-sm font-black text-[#FFFFFF]"
+          className="sticker-btn flex min-h-[48px] items-center gap-1.5 rounded-full bg-primary px-4 text-sm font-black text-surface"
         >
           <Plus className="h-5 w-5" aria-hidden="true" />
           Dish
@@ -178,7 +178,7 @@ export default function MenuPage() {
             className={inputCls}
           />
           <div className="relative lg:col-span-4">
-            <ImageIcon className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#78716C]" aria-hidden="true" />
+            <ImageIcon className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" aria-hidden="true" />
             <input
               type="text"
               aria-label="Image URL (optional)"
@@ -190,7 +190,7 @@ export default function MenuPage() {
           </div>
           <button
             type="submit"
-            className="sticker-btn flex min-h-[48px] items-center justify-center gap-1.5 rounded-full bg-[#B08D57] px-4 text-sm font-black text-[#1C1917]"
+            className="sticker-btn flex min-h-[48px] items-center justify-center gap-1.5 rounded-full bg-gold px-4 text-sm font-black text-coal"
           >
             <Check className="h-5 w-5" aria-hidden="true" />
             Save dish
@@ -226,15 +226,15 @@ export default function MenuPage() {
                 )}
               </span>
               <div className="min-w-0 flex-1">
-                <div className="truncate text-sm font-extrabold text-[#1C1917]">{item.name}</div>
+                <div className="truncate text-sm font-extrabold text-ink">{item.name}</div>
                 <div className="mt-1 flex flex-wrap items-center gap-1.5">
-                  <span className="sticker-badge bg-[#F3EEE3] px-2 py-0.5 text-[11px] font-extrabold text-[#1C1917]">
+                  <span className="sticker-badge bg-neutral-btn px-2 py-0.5 text-[11px] font-extrabold text-ink">
                     {foodEmoji(catName(item.categoryId))} {catName(item.categoryId)}
                   </span>
-                  <span className="sticker-badge flex items-center gap-0.5 bg-[#FFFFFF] px-2 py-0.5 text-[11px] font-extrabold text-[#1C1917]">
+                  <span className="sticker-badge flex items-center gap-0.5 bg-surface px-2 py-0.5 text-[11px] font-extrabold text-ink">
                     <Clock className="h-3 w-3" aria-hidden="true" /> {item.prepMinutes}m
                   </span>
-                  <span className="sticker-badge bg-[#B08D57] px-2 py-0.5 text-sm font-black text-[#1C1917]">
+                  <span className="sticker-badge bg-gold px-2 py-0.5 text-sm font-black text-coal">
                     {formatMoney(item.priceCents, settings.currency)}
                   </span>
                 </div>
@@ -245,7 +245,7 @@ export default function MenuPage() {
                 aria-pressed={item.isAvailable}
                 aria-label={`${item.name}: ${item.isAvailable ? "available, tap to 86" : "86'd, tap to make available"}`}
                 title={item.isAvailable ? "Available" : "86'd"}
-                className={`sticker-btn flex min-h-[48px] min-w-[52px] flex-col items-center justify-center gap-0.5 rounded-2xl px-2 text-[#FFFFFF] ${
+                className={`sticker-btn flex min-h-[48px] min-w-[52px] flex-col items-center justify-center gap-0.5 rounded-2xl px-2 text-surface ${
                   item.isAvailable ? "bg-[#3F7A52]" : "bg-[#EF4444]"
                 }`}
               >

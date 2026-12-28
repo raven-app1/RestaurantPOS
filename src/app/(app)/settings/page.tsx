@@ -47,7 +47,7 @@ const ROLE_EMOJI: Record<UserRole, string> = {
 };
 
 const inputCls =
-  "min-h-[48px] w-full rounded-full border-2 border-[#1C1917] bg-[#FFFFFF] px-4 text-sm font-bold text-[#1C1917]";
+  "min-h-[48px] w-full rounded-full border-2 border-ink bg-surface px-4 text-sm font-bold text-ink";
 
 function Field({
   id,
@@ -64,9 +64,9 @@ function Field({
 }) {
   return (
     <div>
-      <label htmlFor={id} className="mb-1 flex items-center gap-1.5 text-xs font-black text-[#78716C]">
+      <label htmlFor={id} className="mb-1 flex items-center gap-1.5 text-xs font-black text-muted">
         <span aria-hidden="true">{emoji}</span>
-        <Icon className="h-3.5 w-3.5 text-[#8C4A2F]" aria-hidden="true" />
+        <Icon className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
         {label}
       </label>
       {children}
@@ -86,7 +86,7 @@ function Toggle({
   emoji: string;
 }) {
   return (
-    <label className="flex cursor-pointer items-center gap-2.5 text-sm font-extrabold text-[#1C1917]">
+    <label className="flex cursor-pointer items-center gap-2.5 text-sm font-extrabold text-ink">
       <input
         type="checkbox"
         checked={checked}
@@ -96,10 +96,10 @@ function Toggle({
       <span
         aria-hidden="true"
         className={`sticker-badge flex h-8 w-14 shrink-0 items-center rounded-full px-1 transition ${
-          checked ? "justify-end bg-[#3F7A52]" : "justify-start bg-[#F3EEE3]"
+          checked ? "justify-end bg-[#3F7A52]" : "justify-start bg-neutral-btn"
         }`}
       >
-        <span className="flex h-5 w-5 items-center justify-center rounded-full border-2 border-[#1C1917] bg-[#FFFFFF] text-[10px] font-black">
+        <span className="flex h-5 w-5 items-center justify-center rounded-full border-2 border-ink bg-surface text-[10px] font-black">
           {checked ? "" : "•"}
         </span>
       </span>
@@ -331,7 +331,7 @@ export default function SettingsPage() {
 
         <button
           type="submit"
-          className="sticker-btn flex min-h-[52px] items-center gap-2 rounded-full bg-[#B08D57] px-6 text-base font-black text-[#1C1917]"
+          className="sticker-btn flex min-h-[52px] items-center gap-2 rounded-full bg-gold px-6 text-base font-black text-coal"
         >
           <Check className="h-5 w-5" aria-hidden="true" />
           Save settings
@@ -340,8 +340,8 @@ export default function SettingsPage() {
 
       {hasCap("users:manage") && (
         <section className="sticker-card space-y-4 p-5">
-          <h2 className="flex items-center gap-2 text-base font-black text-[#1C1917]">
-            <span className="sticker-badge flex h-9 w-9 items-center justify-center bg-[#B08D57]" aria-hidden="true">
+          <h2 className="flex items-center gap-2 text-base font-black text-ink">
+            <span className="sticker-badge flex h-9 w-9 items-center justify-center bg-gold text-coal" aria-hidden="true">
               <Users className="h-5 w-5" />
             </span>
             Crew 
@@ -353,7 +353,7 @@ export default function SettingsPage() {
               className="sticker-badge flex flex-wrap items-center gap-2 bg-[#FEF3C7] px-4 py-3 text-sm font-bold text-[#92400E]"
             >
                Temp password for <strong>{issuedTemp.username}</strong>:
-              <code className="rounded-full border-2 border-[#1C1917] bg-[#FFFFFF] px-2.5 py-0.5 font-mono font-black text-[#1C1917]">
+              <code className="rounded-full border-2 border-ink bg-surface px-2.5 py-0.5 font-mono font-black text-ink">
                 {issuedTemp.password}
               </code>
               <span>(copy now, they must change it)</span>
@@ -391,7 +391,7 @@ export default function SettingsPage() {
             </select>
             <button
               type="submit"
-              className="sticker-btn flex min-h-[48px] items-center gap-1.5 rounded-full bg-[#3F7A52] px-4 text-sm font-black text-[#FFFFFF]"
+              className="sticker-btn flex min-h-[48px] items-center gap-1.5 rounded-full bg-[#3F7A52] px-4 text-sm font-black text-surface"
             >
               <UserPlus className="h-5 w-5" aria-hidden="true" />
               Add crew
@@ -404,15 +404,15 @@ export default function SettingsPage() {
               return (
                 <li
                   key={u.id}
-                  className={`flex flex-wrap items-center justify-between gap-2 rounded-2xl border-2 border-[#1C1917] px-3 py-2.5 ${u.active ? "bg-[#FAF7F2]" : "bg-[#FEE2E2] opacity-70"}`}
+                  className={`flex flex-wrap items-center justify-between gap-2 rounded-2xl border-2 border-ink px-3 py-2.5 ${u.active ? "bg-canvas" : "bg-[#FEE2E2] opacity-70"}`}
                 >
                   <div className="flex items-center gap-2.5">
-                    <span className="sticker-badge flex h-10 w-10 items-center justify-center bg-[#B08D57] text-sm font-black text-[#1C1917]" aria-hidden="true">
+                    <span className="sticker-badge flex h-10 w-10 items-center justify-center bg-gold text-sm font-black text-coal" aria-hidden="true">
                       {initials}
                     </span>
                     <div>
-                      <div className="font-extrabold leading-tight text-[#1C1917]">{u.name}</div>
-                      <div className="text-xs font-bold text-[#78716C]">
+                      <div className="font-extrabold leading-tight text-ink">{u.name}</div>
+                      <div className="text-xs font-bold text-muted">
                         {ROLE_EMOJI[u.role]} {u.username} · {u.role}
                         {u.forcePasswordChange ? " ·  temp" : ""}
                         {!u.active ? " ·  off" : ""}
@@ -424,7 +424,7 @@ export default function SettingsPage() {
                       type="button"
                       onClick={() => void userAction(u, "reset_password")}
                       aria-label={`Issue temporary password for ${u.name}`}
-                      className="sticker-btn flex min-h-[40px] items-center gap-1 rounded-full bg-[#FFFFFF] px-3 text-xs font-extrabold text-[#1C1917]"
+                      className="sticker-btn flex min-h-[40px] items-center gap-1 rounded-full bg-surface px-3 text-xs font-extrabold text-ink"
                     >
                       <KeyRound className="h-4 w-4" aria-hidden="true" /> 
                     </button>
@@ -434,7 +434,7 @@ export default function SettingsPage() {
                         void userAction(u, u.active ? "deactivate" : "activate")
                       }
                       aria-label={u.active ? `Deactivate ${u.name}` : `Activate ${u.name}`}
-                      className={`sticker-btn flex min-h-[40px] items-center gap-1 rounded-full px-3 text-xs font-extrabold text-[#FFFFFF] ${
+                      className={`sticker-btn flex min-h-[40px] items-center gap-1 rounded-full px-3 text-xs font-extrabold text-surface ${
                         u.active ? "bg-[#EF4444]" : "bg-[#3F7A52]"
                       }`}
                     >
@@ -451,7 +451,7 @@ export default function SettingsPage() {
 
       {hasCap("audit:read") && events.length > 0 && (
         <section className="sticker-card p-5">
-          <h2 className="mb-3 flex items-center gap-2 text-base font-black text-[#1C1917]">
+          <h2 className="mb-3 flex items-center gap-2 text-base font-black text-ink">
             <span className="sticker-badge flex h-9 w-9 items-center justify-center bg-[#DBEAFE]" aria-hidden="true">
               <ScrollText className="h-5 w-5" />
             </span>
@@ -461,16 +461,16 @@ export default function SettingsPage() {
             {events.map((e) => (
               <li
                 key={e.id}
-                className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border-2 border-[#1C1917] bg-[#FAF7F2] px-3 py-2"
+                className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border-2 border-ink bg-canvas px-3 py-2"
               >
-                <span className="flex flex-wrap items-center gap-1.5 font-bold text-[#1C1917]">
-                  <span className="sticker-badge bg-[#B08D57] px-2 py-0.5 font-black">{e.action}</span>
-                  <span className="text-[#78716C]">
+                <span className="flex flex-wrap items-center gap-1.5 font-bold text-ink">
+                  <span className="sticker-badge bg-gold px-2 py-0.5 font-black text-coal">{e.action}</span>
+                  <span className="text-muted">
                     by {e.actorRole} · {e.entityType}
                     {e.reason ? ` · "${e.reason}"` : ""}
                   </span>
                 </span>
-                <span className="font-bold text-[#78716C]">
+                <span className="font-bold text-muted">
                   {new Date(e.createdAt).toLocaleString()}
                 </span>
               </li>

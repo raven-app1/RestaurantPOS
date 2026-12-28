@@ -114,33 +114,33 @@ export default function LoginPage() {
   }
 
   const labelCls =
-    "mb-1.5 block text-[11px] font-semibold uppercase tracking-[0.16em] text-[#78716C]";
+    "mb-1.5 block text-[11px] font-semibold uppercase tracking-[0.16em] text-muted";
   const inputCls =
-    "min-h-[52px] w-full rounded-xl border border-[#DDD3BE] bg-[#FFFFFF] px-4 pr-12 text-[15px] font-medium text-[#1C1917] placeholder:text-[#A8A29E] transition focus:border-[#B08D57] focus:outline-none focus:ring-2 focus:ring-[#B08D57]/25";
+    "min-h-[52px] w-full rounded-xl border border-border-subtle bg-surface px-4 pr-12 text-[15px] font-medium text-ink placeholder:text-faint transition focus:border-gold focus:outline-none focus:ring-2 focus:ring-gold/25";
 
   return (
     <main className="flex min-h-[100dvh] flex-col lg:grid lg:grid-cols-[1.05fr_1fr]">
       {/* Brand panel */}
       <section
         aria-label="RestaurantPOS"
-        className="relative overflow-hidden bg-[#17130E] px-6 py-8 text-[#FAF7F2] sm:px-10 lg:flex lg:flex-col lg:justify-between lg:px-14 lg:py-12"
+        className="relative overflow-hidden bg-navy px-6 py-8 text-ivory sm:px-10 lg:flex lg:flex-col lg:justify-between lg:px-14 lg:py-12"
       >
         <div className="relative flex items-center gap-3.5">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/icon.svg" alt="" width={44} height={44} className="rounded-lg" />
           <div>
             <p className="font-display text-xl font-semibold leading-none tracking-wide">
-              Restro<span className="text-[#B08D57]">POS</span>
+              Restro<span className="text-gold">POS</span>
             </p>
-            <p className="mt-1.5 text-[10px] font-semibold uppercase tracking-[0.24em] text-[#A8A29E]">
+            <p className="mt-1.5 text-[10px] font-semibold uppercase tracking-[0.24em] text-faint">
               Fine dining, orchestrated
             </p>
           </div>
         </div>
 
-        <div className="relative mt-10 lg:mt-0">
-          <span className="mb-4 block h-px w-12 bg-[#B08D57]" aria-hidden="true" />
-          <h2 className="font-display max-w-md text-4xl font-medium leading-[1.15] sm:text-5xl">
+        <div className="relative mt-6 lg:mt-0">
+          <span className="mb-3 block h-px w-12 bg-gold lg:mb-4" aria-hidden="true" />
+          <h2 className="font-display max-w-md text-3xl font-medium leading-[1.15] sm:text-4xl lg:text-5xl">
             Service, perfected.
           </h2>
           <p className="mt-4 hidden max-w-md text-[15px] leading-relaxed text-[#CFC8B8] lg:block">
@@ -153,20 +153,20 @@ export default function LoginPage() {
               const Icon = f.icon;
               return (
                 <li key={f.title} className="flex items-center gap-4 py-4">
-                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-[#B08D57]/40" aria-hidden="true">
-                    <Icon className="h-[18px] w-[18px] text-[#B08D57]" />
+                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-gold/40" aria-hidden="true">
+                    <Icon className="h-[18px] w-[18px] text-gold" />
                   </span>
                   <span>
                     <span className="font-display block text-base font-semibold">{f.title}</span>
-                    <span className="block text-[13px] text-[#A8A29E]">{f.text}</span>
+                    <span className="block text-[13px] text-faint">{f.text}</span>
                   </span>
                 </li>
               );
             })}
           </ul>
 
-          <p className="mt-6 hidden items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.18em] text-[#A8A29E] lg:flex">
-            <WifiOff className="h-3.5 w-3.5 text-[#B08D57]" aria-hidden="true" />
+          <p className="mt-6 hidden items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.18em] text-faint lg:flex">
+            <WifiOff className="h-3.5 w-3.5 text-gold" aria-hidden="true" />
             Offline-ready · drafts preserved
           </p>
         </div>
@@ -176,17 +176,17 @@ export default function LoginPage() {
       <section aria-label="Sign in" className="flex flex-1 items-center justify-center px-6 py-10 sm:px-10">
         <div className="pop-in w-full max-w-sm">
           <div className="mb-7">
-            <span className="mb-4 flex h-12 w-12 items-center justify-center rounded-full border border-[#E9E2D4] bg-[#FFFFFF]" aria-hidden="true">
+            <span className="mb-4 flex h-12 w-12 items-center justify-center rounded-full border border-border-subtle bg-surface" aria-hidden="true">
               {mustChange ? (
-                <KeyRound className="h-5 w-5 text-[#B08D57]" />
+                <KeyRound className="h-5 w-5 text-gold" />
               ) : (
-                <UtensilsCrossed className="h-5 w-5 text-[#B08D57]" />
+                <UtensilsCrossed className="h-5 w-5 text-gold" />
               )}
             </span>
-            <h1 className="font-display text-3xl font-semibold tracking-tight text-[#1C1917]">
+            <h1 className="font-display text-3xl font-semibold tracking-tight text-ink">
               {mustChange ? "A new key, please" : "Welcome back"}
             </h1>
-            <p className="mt-1.5 text-sm font-medium text-[#78716C]">
+            <p className="mt-1.5 text-sm font-medium text-muted">
               {mustChange
                 ? "Your temporary password served its purpose. Choose a new one, at least eight characters."
                 : "Sign in to begin service."}
@@ -242,7 +242,7 @@ export default function LoginPage() {
                     onClick={() => setShowPassword((v) => !v)}
                     aria-label={showPassword ? "Hide password" : "Show password"}
                     aria-pressed={showPassword}
-                    className="absolute right-2 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full text-[#78716C] transition hover:text-[#1C1917]"
+                    className="absolute right-2 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full text-muted transition hover:text-ink"
                   >
                     {showPassword ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
                   </button>
@@ -252,14 +252,14 @@ export default function LoginPage() {
               <button
                 type="submit"
                 disabled={busy}
-                className="flex min-h-[54px] w-full items-center justify-center gap-2.5 rounded-full bg-[#17130E] px-4 text-sm font-semibold uppercase tracking-[0.14em] text-[#FAF7F2] transition hover:bg-[#2A241C] disabled:opacity-60"
+                className="flex min-h-[54px] w-full items-center justify-center gap-2.5 rounded-full bg-navy px-4 text-sm font-semibold uppercase tracking-[0.14em] text-ivory transition hover:bg-[#2A241C] disabled:opacity-60"
               >
                 {busy ? (
                   "Signing in…"
                 ) : (
                   <>
                     Sign in
-                    <ArrowRight className="h-4 w-4 text-[#B08D57]" aria-hidden="true" />
+                    <ArrowRight className="h-4 w-4 text-gold" aria-hidden="true" />
                   </>
                 )}
               </button>
@@ -268,7 +268,7 @@ export default function LoginPage() {
                 <button
                   type="button"
                   onClick={() => setForgotOpen(true)}
-                  className="inline-flex min-h-[40px] items-center gap-1.5 text-[13px] font-semibold text-[#78716C] underline decoration-[#B08D57] underline-offset-4 transition hover:text-[#1C1917]"
+                  className="inline-flex min-h-[40px] items-center gap-1.5 text-[13px] font-semibold text-muted underline decoration-gold underline-offset-4 transition hover:text-ink"
                 >
                   <KeyRound className="h-3.5 w-3.5" aria-hidden="true" />
                   Forgot your password?
@@ -297,7 +297,7 @@ export default function LoginPage() {
                     onClick={() => setShowPassword((v) => !v)}
                     aria-label={showPassword ? "Hide password" : "Show password"}
                     aria-pressed={showPassword}
-                    className="absolute right-2 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full text-[#78716C] transition hover:text-[#1C1917]"
+                    className="absolute right-2 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full text-muted transition hover:text-ink"
                   >
                     {showPassword ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
                   </button>
@@ -321,14 +321,14 @@ export default function LoginPage() {
               <button
                 type="submit"
                 disabled={busy}
-                className="flex min-h-[54px] w-full items-center justify-center gap-2.5 rounded-full bg-[#17130E] px-4 text-sm font-semibold uppercase tracking-[0.14em] text-[#FAF7F2] transition hover:bg-[#2A241C] disabled:opacity-60"
+                className="flex min-h-[54px] w-full items-center justify-center gap-2.5 rounded-full bg-navy px-4 text-sm font-semibold uppercase tracking-[0.14em] text-ivory transition hover:bg-[#2A241C] disabled:opacity-60"
               >
                 {busy ? (
                   "Saving…"
                 ) : (
                   <>
                     Save &amp; continue
-                    <ArrowRight className="h-4 w-4 text-[#B08D57]" aria-hidden="true" />
+                    <ArrowRight className="h-4 w-4 text-gold" aria-hidden="true" />
                   </>
                 )}
               </button>
@@ -342,12 +342,12 @@ export default function LoginPage() {
           role="dialog"
           aria-modal="true"
           aria-labelledby="forgot-title"
-          className="fixed inset-0 z-50 flex items-center justify-center bg-[#17130E]/60 p-4 backdrop-blur-[2px]"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-navy/60 p-4 backdrop-blur-[2px]"
         >
           <div className="sticker-card pop-in w-full max-w-sm p-6">
             <div className="flex items-start justify-between gap-2">
-              <h2 id="forgot-title" className="font-display flex items-center gap-2 text-xl font-semibold text-[#1C1917]">
-                <KeyRound className="h-5 w-5 text-[#B08D57]" aria-hidden="true" />
+              <h2 id="forgot-title" className="font-display flex items-center gap-2 text-xl font-semibold text-ink">
+                <KeyRound className="h-5 w-5 text-gold" aria-hidden="true" />
                 Locked out?
               </h2>
               <button
@@ -355,12 +355,12 @@ export default function LoginPage() {
                 type="button"
                 aria-label="Close dialog"
                 onClick={() => setForgotOpen(false)}
-                className="flex min-h-[40px] min-w-[40px] items-center justify-center rounded-full border border-[#E9E2D4] bg-[#FFFFFF] text-[#78716C] transition hover:text-[#1C1917]"
+                className="flex min-h-[40px] min-w-[40px] items-center justify-center rounded-full border border-border-subtle bg-surface text-muted transition hover:text-ink"
               >
                 <X className="h-5 w-5" />
               </button>
             </div>
-            <p className="mt-3 text-sm leading-relaxed text-[#78716C]">
+            <p className="mt-3 text-sm leading-relaxed text-muted">
               Self-service reset is not available in this version. Your manager
               or administrator can issue a single-use temporary password from
               Settings.
@@ -368,7 +368,7 @@ export default function LoginPage() {
             <button
               type="button"
               onClick={() => setForgotOpen(false)}
-              className="mt-5 min-h-[48px] w-full rounded-full bg-[#17130E] px-4 text-sm font-semibold uppercase tracking-[0.12em] text-[#FAF7F2] transition hover:bg-[#2A241C]"
+              className="mt-5 min-h-[48px] w-full rounded-full bg-navy px-4 text-sm font-semibold uppercase tracking-[0.12em] text-ivory transition hover:bg-[#2A241C]"
             >
               Understood
             </button>

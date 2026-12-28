@@ -17,10 +17,12 @@ import {
   LayoutGrid,
   LogOut,
   Menu as MenuIcon,
+  Moon,
   Package,
   RefreshCw,
   Settings,
   ShoppingCart,
+  Sun,
   UtensilsCrossed,
   X,
 } from "lucide-react";
@@ -115,6 +117,41 @@ export function Shell({
   const hasCap = useCallback(
     (cap: Capability) => user.capabilities.includes(cap),
     [user.capabilities]
+  );
+
+  const [theme, setTheme] = useState<"light" | "dark">("light");
+  useEffect(() => {
+    const current = document.documentElement.dataset.theme;
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- sync from pre-paint theme script
+    if (current === "dark" || current === "light") setTheme(current);
+  }, []);
+  const toggleTheme = useCallback(() => {
+    setTheme((prev) => {
+      const next = prev === "dark" ? "light" : "dark";
+      document.documentElement.dataset.theme = next;
+      try {
+        localStorage.setItem("pos-theme", next);
+      } catch {
+        // storage unavailable (private mode) — theme still applies for the session
+      }
+      return next;
+    });
+  }, []);
+  const themeButton = (darkHero: boolean) => (
+    <button
+      type="button"
+      onClick={toggleTheme}
+      aria-label={theme === "dark" ? "Switch to light theme" : "Switch to dark theme"}
+      aria-pressed={theme === "dark"}
+      title={theme === "dark" ? "Light theme" : "Dark theme"}
+      className={`flex min-h-[40px] min-w-[40px] items-center justify-center rounded-full transition ${
+        darkHero
+          ? "border border-[#FFFFFF]/15 text-faint hover:bg-[#FFFFFF]/[0.06] hover:text-canvas"
+          : "border border-border-subtle bg-surface text-ink"
+      }`}
+    >
+      {theme === "dark" ? <Sun className="h-[18px] w-[18px]" /> : <Moon className="h-[18px] w-[18px]" />}
+    </button>
   );
 
   const refreshOutboxCount = useCallback(async () => {
@@ -284,7 +321,7 @@ export function Shell({
 
   const statusLine = (
     <span
-      className="inline-flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-[#A8A29E]"
+      className="inline-flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-faint"
       title={`${statusMeta.label}${outboxCount > 0 ? ` (${outboxCount} queued)` : ""}`}
       aria-live="polite"
     >
@@ -294,7 +331,7 @@ export function Shell({
       />
       {statusMeta.label}
       {outboxCount > 0 && (
-        <span className="rounded-full bg-[#B08D57] px-1.5 py-px text-[10px] font-bold tracking-normal text-[#17130E]">
+        <span className="rounded-full bg-gold px-1.5 py-px text-[10px] font-bold tracking-normal text-navy">
           {outboxCount}
         </span>
       )}
@@ -318,7 +355,7 @@ export function Shell({
     >
       <div className="flex min-h-[100dvh] flex-col md:flex-row">
         {/* Desktop sidebar */}
-        <aside className="sticky top-0 hidden h-screen w-60 shrink-0 flex-col bg-[#17130E] text-[#FAF7F2] md:flex">
+        <aside className="sticky top-0 hidden h-screen w-60 shrink-0 flex-col bg-navy text-ivory md:flex">
           <div className="px-6 pb-6 pt-7">
             <Link href="/pos" aria-label={settings.name} className="flex items-center gap-3">
               {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -327,12 +364,12 @@ export function Shell({
                 <span className="font-display block truncate text-lg font-semibold leading-tight tracking-wide">
                   {settings.name}
                 </span>
-                <span className="mt-1 block h-px w-8 bg-[#B08D57]" aria-hidden="true" />
+                <span className="mt-1 block h-px w-8 bg-gold" aria-hidden="true" />
               </span>
             </Link>
           </div>
 
-          <p className="px-6 pb-2 text-[10px] font-semibold uppercase tracking-[0.24em] text-[#B08D57]">
+          <p className="px-6 pb-2 text-[10px] font-semibold uppercase tracking-[0.24em] text-gold">
             Service
           </p>
           <nav aria-label="Primary" className="flex-1 space-y-0.5 overflow-y-auto px-3">
@@ -346,32 +383,35 @@ export function Shell({
                   aria-current={active ? "page" : undefined}
                   className={`relative flex min-h-[44px] items-center gap-3 rounded-lg px-3.5 text-sm transition ${
                     active
-                      ? "bg-[#FFFFFF]/[0.06] font-semibold text-[#FAF7F2]"
-                      : "font-medium text-[#A8A29E] hover:bg-[#FFFFFF]/[0.04] hover:text-[#FAF7F2]"
+                      ? "bg-[#FFFFFF]/[0.06] font-semibold text-canvas"
+                      : "font-medium text-faint hover:bg-[#FFFFFF]/[0.04] hover:text-canvas"
                   }`}
                 >
                   {active && (
-                    <span className="absolute left-0 top-1/2 h-5 w-[2px] -translate-y-1/2 rounded-full bg-[#B08D57]" aria-hidden="true" />
+                    <span className="absolute left-0 top-1/2 h-5 w-[2px] -translate-y-1/2 rounded-full bg-gold" aria-hidden="true" />
                   )}
-                  <Icon className={`h-[18px] w-[18px] shrink-0 ${active ? "text-[#B08D57]" : ""}`} />
+                  <Icon className={`h-[18px] w-[18px] shrink-0 ${active ? "text-gold" : ""}`} />
                   <span>{item.label}</span>
                 </Link>
               );
             })}
           </nav>
 
-          <div className="border-t border-[#FFFFFF]/10 px-6 py-4">{statusLine}</div>
+          <div className="flex items-center justify-between border-t border-[#FFFFFF]/10 px-6 py-4">
+            {statusLine}
+            {themeButton(true)}
+          </div>
 
           <div className="flex items-center gap-3 border-t border-[#FFFFFF]/10 px-6 py-5">
             <span
-              className="font-display flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-[#B08D57]/50 text-sm font-semibold text-[#B08D57]"
+              className="font-display flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-gold/50 text-sm font-semibold text-gold"
               title={`${user.name} (${user.role})`}
             >
               {initials}
             </span>
             <div className="min-w-0 flex-1">
               <div className="font-display truncate text-sm font-semibold">{user.name}</div>
-              <div className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[#A8A29E]">
+              <div className="text-[10px] font-semibold uppercase tracking-[0.18em] text-faint">
                 {user.role}
               </div>
             </div>
@@ -380,7 +420,7 @@ export function Shell({
               onClick={handleLogout}
               aria-label="Sign out"
               title="Sign out"
-              className="flex min-h-[40px] min-w-[40px] items-center justify-center rounded-full text-[#A8A29E] transition hover:bg-[#FFFFFF]/[0.06] hover:text-[#FAF7F2]"
+              className="flex min-h-[40px] min-w-[40px] items-center justify-center rounded-full text-faint transition hover:bg-[#FFFFFF]/[0.06] hover:text-canvas"
             >
               <LogOut className="h-[18px] w-[18px]" />
             </button>
@@ -388,33 +428,36 @@ export function Shell({
         </aside>
 
         {/* Mobile header */}
-        <header className="sticky top-0 z-40 flex h-14 items-center justify-between border-b border-[#E9E2D4] bg-[#FAF7F2]/90 px-4 backdrop-blur md:hidden">
+        <header className="sticky top-0 z-40 flex h-14 items-center justify-between border-b border-border-subtle bg-canvas/90 px-4 backdrop-blur md:hidden">
           <div className="flex items-center gap-3">
             <button
               type="button"
               aria-label="Open menu"
               onClick={() => setDrawerOpen(true)}
-              className="flex min-h-[40px] min-w-[40px] items-center justify-center rounded-full border border-[#E9E2D4] bg-[#FFFFFF] text-[#1C1917]"
+              className="flex min-h-[40px] min-w-[40px] items-center justify-center rounded-full border border-border-subtle bg-surface text-ink"
             >
               <MenuIcon className="h-5 w-5" />
             </button>
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src="/icon.svg" alt="" width={30} height={30} className="rounded-md" />
-            <span className="font-display text-lg font-semibold text-[#1C1917]">{currentTitle}</span>
+            <span className="font-display text-lg font-semibold text-ink">{currentTitle}</span>
           </div>
-          <span className="[&>span]:text-[#78716C]">{statusLine}</span>
+          <div className="flex items-center gap-2.5">
+            <span className="[&>span]:text-muted">{statusLine}</span>
+            {themeButton(false)}
+          </div>
         </header>
 
         {/* Mobile drawer */}
         {drawerOpen && (
           <div className="fixed inset-0 z-50 flex md:hidden">
             <div
-              className="fixed inset-0 bg-[#17130E]/60 backdrop-blur-[2px]"
+              className="fixed inset-0 bg-navy/60 backdrop-blur-[2px]"
               onClick={() => setDrawerOpen(false)}
             />
             <nav
               aria-label="Mobile navigation"
-              className="pop-in relative z-10 flex w-72 flex-col bg-[#17130E] p-6 text-[#FAF7F2]"
+              className="pop-in relative z-10 flex w-72 flex-col bg-navy p-6 text-ivory"
             >
               <div className="mb-6 flex items-center justify-between">
                 <span className="flex items-center gap-3">
@@ -426,7 +469,7 @@ export function Shell({
                   type="button"
                   aria-label="Close menu"
                   onClick={() => setDrawerOpen(false)}
-                  className="flex min-h-[40px] min-w-[40px] items-center justify-center rounded-full border border-[#FFFFFF]/15 text-[#A8A29E]"
+                  className="flex min-h-[40px] min-w-[40px] items-center justify-center rounded-full border border-[#FFFFFF]/15 text-faint"
                 >
                   <X className="h-5 w-5" />
                 </button>
@@ -443,29 +486,29 @@ export function Shell({
                       onClick={() => setDrawerOpen(false)}
                       className={`relative flex min-h-[48px] items-center gap-3 rounded-lg px-3.5 text-sm ${
                         active
-                          ? "bg-[#FFFFFF]/[0.06] font-semibold text-[#FAF7F2]"
-                          : "font-medium text-[#A8A29E]"
+                          ? "bg-[#FFFFFF]/[0.06] font-semibold text-canvas"
+                          : "font-medium text-faint"
                       }`}
                     >
                       {active && (
-                        <span className="absolute left-0 top-1/2 h-5 w-[2px] -translate-y-1/2 rounded-full bg-[#B08D57]" aria-hidden="true" />
+                        <span className="absolute left-0 top-1/2 h-5 w-[2px] -translate-y-1/2 rounded-full bg-gold" aria-hidden="true" />
                       )}
-                      <Icon className={`h-[18px] w-[18px] shrink-0 ${active ? "text-[#B08D57]" : ""}`} />
+                      <Icon className={`h-[18px] w-[18px] shrink-0 ${active ? "text-gold" : ""}`} />
                       <span>{item.label}</span>
                     </Link>
                   );
                 })}
               </div>
               <div className="mt-4 border-t border-[#FFFFFF]/10 pt-4">
-                <p className="mb-3 px-1 text-xs font-medium text-[#A8A29E]">
+                <p className="mb-3 px-1 text-xs font-medium text-faint">
                   {user.name} · <span className="uppercase tracking-[0.14em]">{user.role}</span>
                 </p>
                 <button
                   type="button"
                   onClick={handleLogout}
-                  className="flex min-h-[48px] w-full items-center gap-3 rounded-lg border border-[#FFFFFF]/15 px-3.5 text-sm font-semibold text-[#FAF7F2]"
+                  className="flex min-h-[48px] w-full items-center gap-3 rounded-lg border border-[#FFFFFF]/15 px-3.5 text-sm font-semibold text-canvas"
                 >
-                  <LogOut className="h-[18px] w-[18px] text-[#B08D57]" />
+                  <LogOut className="h-[18px] w-[18px] text-gold" />
                   <span>Sign out</span>
                 </button>
               </div>
@@ -479,16 +522,16 @@ export function Shell({
             <div
               role="status"
               aria-live="polite"
-              className="flex items-center justify-between gap-3 border-b border-[#E9E2D4] bg-[#F3EEE3] px-4 py-2 text-sm font-medium text-[#1C1917]"
+              className="flex items-center justify-between gap-3 border-b border-border-subtle bg-neutral-btn px-4 py-2 text-sm font-medium text-ink"
             >
               <span className="flex items-center gap-2">
-                <RefreshCw className="h-4 w-4 text-[#B08D57]" />
+                <RefreshCw className="h-4 w-4 text-gold" />
                 An update is ready. Drafts and the offline queue are preserved.
               </span>
               <button
                 type="button"
                 onClick={() => waitingWorker.postMessage({ type: "SKIP_WAITING" })}
-                className="min-h-[36px] shrink-0 rounded-full bg-[#17130E] px-4 text-xs font-semibold uppercase tracking-[0.1em] text-[#FAF7F2]"
+                className="min-h-[36px] shrink-0 rounded-full bg-navy px-4 text-xs font-semibold uppercase tracking-[0.1em] text-ivory"
               >
                 Reload
               </button>
@@ -500,7 +543,8 @@ export function Shell({
         {/* Mobile bottom tab bar */}
         <nav
           aria-label="Mobile"
-          className="fixed inset-x-0 bottom-0 z-40 flex items-stretch border-t border-[#E9E2D4] bg-[#FFFFFF]/95 px-1.5 py-1.5 backdrop-blur md:hidden"
+          style={{ paddingBottom: "max(6px, env(safe-area-inset-bottom))" }}
+          className="fixed inset-x-0 bottom-0 z-40 flex items-stretch border-t border-border-subtle bg-surface/95 px-1.5 py-1.5 backdrop-blur md:hidden"
         >
           {visibleNav.map((item) => {
             const Icon = item.icon;
@@ -512,11 +556,11 @@ export function Shell({
                 aria-label={item.label}
                 aria-current={active ? "page" : undefined}
                 className={`flex min-h-[52px] min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-lg ${
-                  active ? "text-[#1C1917]" : "text-[#A8A29E]"
+                  active ? "text-ink" : "text-faint"
                 }`}
               >
-                <span className={`h-1 w-1 rounded-full ${active ? "bg-[#B08D57]" : "bg-transparent"}`} aria-hidden="true" />
-                <Icon className={`h-5 w-5 ${active ? "text-[#B08D57]" : ""}`} />
+                <span className={`h-1 w-1 rounded-full ${active ? "bg-gold" : "bg-transparent"}`} aria-hidden="true" />
+                <Icon className={`h-5 w-5 ${active ? "text-gold" : ""}`} />
                 <span className={`text-[10px] ${active ? "font-semibold" : "font-medium"}`}>{item.short}</span>
               </Link>
             );
