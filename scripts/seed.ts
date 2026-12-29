@@ -24,7 +24,7 @@ async function main(): Promise<void> {
       { _id: "default" },
       {
         $setOnInsert: {
-          name: "RestroPOS",
+          name: "Ember Kitchen",
           currency: "USD",
           taxBps: 1000,
           taxInclusive: false,

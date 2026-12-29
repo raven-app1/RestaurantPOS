@@ -5,9 +5,9 @@ import {
   ChefHat,
   CheckCheck,
   CircleDollarSign,
+  Flame,
   HandCoins,
   PauseCircle,
-  Sparkles,
   Undo2,
   UtensilsCrossed,
   XCircle,
@@ -18,9 +18,23 @@ import {
   type PaymentStatus,
 } from "@/lib/status.ts";
 
-/* ---------- Dish monogram (replaces food stickers) ---------- */
+/* ---------- Brand ---------- */
 
-/** @deprecated Luxury redesign: dish tiles use a serif monogram, not emoji. */
+/** Ember flame squircle used across the shell, login, and empty states. */
+export function BrandMark({ className = "h-11 w-11" }: { className?: string }) {
+  return (
+    <span
+      aria-hidden="true"
+      className={`flex shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-[#E0703A] to-[#BC4A1F] text-white shadow-[0_8px_20px_-8px_rgb(188_74_31/0.8)] ${className}`}
+    >
+      <Flame className="h-[58%] w-[58%]" strokeWidth={2.2} />
+    </span>
+  );
+}
+
+/* ---------- Dish monogram ---------- */
+
+/** @deprecated Dish tiles use a warm monogram, not emoji. */
 export function foodEmoji(_name: string): string {
   void _name;
   return "";
@@ -34,7 +48,7 @@ export function tileTone(name: string): string {
   return TILE_TONES[hash % TILE_TONES.length]!;
 }
 
-/** Elegant serif initial(s) used where a dish photo is absent. */
+/** Bold display initial(s) used where a dish photo is absent. */
 export function FoodSticker({ name, className = "text-4xl" }: { name: string; className?: string }) {
   const initials = name
     .trim()
@@ -46,7 +60,7 @@ export function FoodSticker({ name, className = "text-4xl" }: { name: string; cl
   return (
     <span
       aria-hidden="true"
-      className={`font-display inline-block select-none font-semibold tracking-wide text-ink/70 ${className}`}
+      className={`font-display inline-block select-none font-extrabold tracking-tight text-primary ${className}`}
     >
       {initials || <UtensilsCrossed className="h-6 w-6" />}
     </span>
@@ -56,7 +70,7 @@ export function FoodSticker({ name, className = "text-4xl" }: { name: string; cl
 /* ---------- Status pills ---------- */
 
 const KITCHEN_ICONS: Record<KitchenStatus | "overdue", LucideIcon> = {
-  new: Sparkles,
+  new: Flame,
   preparing: ChefHat,
   ready: BellRing,
   served: CheckCheck,
@@ -79,7 +93,7 @@ export function KitchenPill({
   const Icon = KITCHEN_ICONS[key];
   return (
     <span
-      className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-semibold uppercase tracking-[0.08em] ${className}`}
+      className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-bold uppercase tracking-[0.08em] ${className}`}
       style={{ backgroundColor: meta.bgHex, color: meta.textHex }}
     >
       <Icon className="h-3.5 w-3.5" aria-hidden="true" />
@@ -97,11 +111,11 @@ const PAY_ICONS: Record<PaymentStatus, LucideIcon> = {
 };
 
 const PAY_TONES: Record<PaymentStatus, { bg: string; fg: string }> = {
-  unpaid: { bg: "#FEE2E2", fg: "#991B1B" },
-  partially_paid: { bg: "#FEF3C7", fg: "#92400E" },
-  paid: { bg: "#DCFCE7", fg: "#166534" },
-  refunded: { bg: "#FFEDD5", fg: "#9A3412" },
-  voided: { bg: "#F1F5F9", fg: "#334155" },
+  unpaid: { bg: "#FDE8E0", fg: "#9A3412" },
+  partially_paid: { bg: "#FDF0D5", fg: "#92400E" },
+  paid: { bg: "#E2F2E4", fg: "#166534" },
+  refunded: { bg: "#FDEBDD", fg: "#9A3412" },
+  voided: { bg: "#F1EADF", fg: "#5C4633" },
 };
 
 export function PayPill({ status, className = "" }: { status: PaymentStatus; className?: string }) {
@@ -110,7 +124,7 @@ export function PayPill({ status, className = "" }: { status: PaymentStatus; cla
   const label = { unpaid: "Unpaid", partially_paid: "Partial", paid: "Paid", refunded: "Refunded", voided: "Voided" }[status];
   return (
     <span
-      className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-semibold uppercase tracking-[0.08em] ${className}`}
+      className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-bold uppercase tracking-[0.08em] ${className}`}
       style={{ backgroundColor: tone.bg, color: tone.fg }}
     >
       <Icon className="h-3 w-3" aria-hidden="true" />
@@ -134,14 +148,17 @@ export function PageHead({
   children?: React.ReactNode;
 }) {
   return (
-    <div className="flex flex-wrap items-end justify-between gap-3">
-      <div>
-        <div className="mb-1.5 flex items-center gap-2" aria-hidden="true">
-          <span className="h-px w-8 bg-gold" />
-          {Icon && <Icon className="h-4 w-4 text-gold" />}
+    <div className="flex flex-wrap items-center justify-between gap-3">
+      <div className="flex min-w-0 items-center gap-3">
+        {Icon && (
+          <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-navy text-gold shadow-[0_10px_24px_-12px_rgb(36_21_17/0.7)]" aria-hidden="true">
+            <Icon className="h-6 w-6" />
+          </span>
+        )}
+        <div className="min-w-0">
+          <h1 className="truncate text-[26px] font-extrabold leading-tight text-ink">{title}</h1>
+          {hint && <p className="truncate text-[13px] font-semibold text-muted">{hint}</p>}
         </div>
-        <h1 className="font-display text-[28px] font-semibold leading-tight text-ink">{title}</h1>
-        {hint && <p className="mt-0.5 text-[13px] font-medium text-muted">{hint}</p>}
       </div>
       {children && <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto">{children}</div>}
     </div>
@@ -151,11 +168,11 @@ export function PageHead({
 export function EmptyState({ title, hint }: { emoji: string; title: string; hint?: string }) {
   return (
     <div className="flex flex-col items-center justify-center gap-2 py-14 text-center">
-      <span className="flex h-16 w-16 items-center justify-center rounded-full border border-border-subtle bg-canvas" aria-hidden="true">
-        <UtensilsCrossed className="h-6 w-6 text-gold" />
+      <span className="flex h-16 w-16 items-center justify-center rounded-3xl border border-dashed border-primary/50 bg-sand text-primary" aria-hidden="true">
+        <UtensilsCrossed className="h-7 w-7" />
       </span>
-      <p className="font-display text-lg font-semibold text-ink">{title}</p>
-      {hint && <p className="max-w-xs text-sm font-medium text-muted">{hint}</p>}
+      <p className="font-display text-lg font-bold text-ink">{title}</p>
+      {hint && <p className="max-w-xs text-sm font-semibold text-muted">{hint}</p>}
     </div>
   );
 }
@@ -179,7 +196,7 @@ export function IconBtn({
       aria-label={label}
       title={label}
       onClick={onClick}
-      className={`sticker-btn flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full bg-surface px-2 text-ink ${className}`}
+      className={`sticker-btn flex min-h-[44px] min-w-[44px] items-center justify-center rounded-2xl bg-surface px-2 text-ink ${className}`}
     >
       {children}
     </button>

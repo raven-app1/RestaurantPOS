@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { Check, Clock, ImageIcon, Plus, X } from "lucide-react";
+import { Check, Clock, ImageIcon, Plus, UtensilsCrossed, X } from "lucide-react";
 import { useAppContext } from "@/components/Shell.tsx";
 import { EmptyState, FoodSticker, PageHead, foodEmoji, tileTone } from "@/components/ui.tsx";
 import { formatMoney } from "@/lib/money.ts";
@@ -108,16 +108,16 @@ export default function MenuPage() {
     categories.find((c) => c.id === id)?.name ?? "Uncategorized";
 
   const inputCls =
-    "min-h-[48px] w-full rounded-full border-2 border-ink bg-surface px-4 text-sm font-bold text-ink";
+    "min-h-[52px] w-full rounded-2xl border border-border-subtle bg-surface px-4 text-sm font-bold text-ink transition focus:border-primary focus:outline-none focus:ring-4 focus:ring-primary/20";
 
   return (
     <div className="mx-auto max-w-6xl space-y-4 p-4">
-      <PageHead emoji="" title="Menu" hint="Tap  / 86'd to toggle">
+      <PageHead icon={UtensilsCrossed} emoji="" title="Menu" hint="Tap ON or 86'd to toggle a dish">
         <button
           type="button"
           onClick={() => setShowCreate((v) => !v)}
           aria-pressed={showCreate}
-          className="sticker-btn flex min-h-[48px] items-center gap-1.5 rounded-full bg-primary px-4 text-sm font-black text-surface"
+          className="sticker-btn flex min-h-[48px] items-center gap-1.5 rounded-full bg-primary px-4 text-sm font-black text-white"
         >
           <Plus className="h-5 w-5" aria-hidden="true" />
           Dish
@@ -234,7 +234,7 @@ export default function MenuPage() {
                   <span className="sticker-badge flex items-center gap-0.5 bg-surface px-2 py-0.5 text-[11px] font-extrabold text-ink">
                     <Clock className="h-3 w-3" aria-hidden="true" /> {item.prepMinutes}m
                   </span>
-                  <span className="sticker-badge bg-gold px-2 py-0.5 text-sm font-black text-coal">
+                  <span className="rounded-full bg-primary px-2.5 py-0.5 text-sm font-extrabold text-white">
                     {formatMoney(item.priceCents, settings.currency)}
                   </span>
                 </div>
@@ -245,7 +245,7 @@ export default function MenuPage() {
                 aria-pressed={item.isAvailable}
                 aria-label={`${item.name}: ${item.isAvailable ? "available, tap to 86" : "86'd, tap to make available"}`}
                 title={item.isAvailable ? "Available" : "86'd"}
-                className={`sticker-btn flex min-h-[48px] min-w-[52px] flex-col items-center justify-center gap-0.5 rounded-2xl px-2 text-surface ${
+                className={`sticker-btn flex min-h-[48px] min-w-[52px] flex-col items-center justify-center gap-0.5 rounded-2xl px-2 text-white ${
                   item.isAvailable ? "bg-[#3F7A52]" : "bg-[#EF4444]"
                 }`}
               >

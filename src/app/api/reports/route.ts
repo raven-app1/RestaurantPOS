@@ -177,7 +177,7 @@ export async function GET(req: Request): Promise<NextResponse> {
       return new NextResponse(lines.join("\n"), {
         headers: {
           "Content-Type": "text/csv; charset=utf-8",
-          "Content-Disposition": `attachment; filename="restropos-report.csv"`,
+          "Content-Disposition": `attachment; filename="ember-report.csv"`,
           "Cache-Control": "no-store",
         },
       });

@@ -1,4 +1,4 @@
-const CACHE_VERSION = "restropos-v1";
+const CACHE_VERSION = "ember-v1";
 const PRECACHE_URLS = ["/offline", "/manifest.json", "/icon.svg"];
 
 self.addEventListener("install", (event) => {
@@ -14,7 +14,7 @@ self.addEventListener("activate", (event) => {
       .then((keys) =>
         Promise.all(
           keys
-            .filter((key) => key.startsWith("restropos-") && key !== CACHE_VERSION)
+            .filter((key) => key !== CACHE_VERSION)
             .map((key) => caches.delete(key))
         )
       )

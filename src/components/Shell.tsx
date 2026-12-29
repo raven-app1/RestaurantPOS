@@ -29,6 +29,7 @@ import {
 import type { Capability } from "@/lib/auth.ts";
 import { listOutbox, replayOutbox } from "@/lib/offline-queue.ts";
 import { ONLINE_STATUS_STYLE, type OnlineState } from "@/lib/status.ts";
+import { BrandMark } from "@/components/ui.tsx";
 
 export interface ClientUser {
   id: string;
@@ -77,18 +78,21 @@ interface NavItem {
   short: string;
   icon: React.ComponentType<{ className?: string }>;
   cap?: Capability;
+  group: "Service" | "Manage";
 }
 
 const NAV_ITEMS: NavItem[] = [
-  { href: "/pos", label: "POS", short: "POS", icon: ShoppingCart, cap: "orders:create" },
-  { href: "/orders", label: "Orders", short: "Orders", icon: ClipboardList },
-  { href: "/tables", label: "Tables", short: "Tables", icon: LayoutGrid },
-  { href: "/kds", label: "Kitchen", short: "Kitchen", icon: ChefHat, cap: "kds:update" },
-  { href: "/menu", label: "Menu", short: "Menu", icon: UtensilsCrossed, cap: "menu:write" },
-  { href: "/inventory", label: "Inventory", short: "Stock", icon: Package, cap: "inventory:adjust" },
-  { href: "/reports", label: "Reports", short: "Reports", icon: BarChart3, cap: "reports:read" },
-  { href: "/settings", label: "Settings", short: "Settings", icon: Settings, cap: "settings:write" },
+  { href: "/pos", label: "POS", short: "POS", icon: ShoppingCart, cap: "orders:create", group: "Service" },
+  { href: "/orders", label: "Orders", short: "Orders", icon: ClipboardList, group: "Service" },
+  { href: "/tables", label: "Tables", short: "Tables", icon: LayoutGrid, group: "Service" },
+  { href: "/kds", label: "Kitchen", short: "Kitchen", icon: ChefHat, cap: "kds:update", group: "Service" },
+  { href: "/menu", label: "Menu", short: "Menu", icon: UtensilsCrossed, cap: "menu:write", group: "Manage" },
+  { href: "/inventory", label: "Inventory", short: "Stock", icon: Package, cap: "inventory:adjust", group: "Manage" },
+  { href: "/reports", label: "Reports", short: "Reports", icon: BarChart3, cap: "reports:read", group: "Manage" },
+  { href: "/settings", label: "Settings", short: "More", icon: Settings, cap: "settings:write", group: "Manage" },
 ];
+
+const MOBILE_PRIMARY_HREFS = ["/pos", "/orders", "/tables", "/kds"];
 
 export function Shell({
   user,
@@ -132,7 +136,7 @@ export function Shell({
       try {
         localStorage.setItem("pos-theme", next);
       } catch {
-        // storage unavailable (private mode) — theme still applies for the session
+        // storage unavailable (private mode): theme still applies for the session
       }
       return next;
     });
@@ -144,9 +148,9 @@ export function Shell({
       aria-label={theme === "dark" ? "Switch to light theme" : "Switch to dark theme"}
       aria-pressed={theme === "dark"}
       title={theme === "dark" ? "Light theme" : "Dark theme"}
-      className={`flex min-h-[40px] min-w-[40px] items-center justify-center rounded-full transition ${
+      className={`flex min-h-[40px] min-w-[40px] items-center justify-center rounded-2xl transition active:scale-95 ${
         darkHero
-          ? "border border-[#FFFFFF]/15 text-faint hover:bg-[#FFFFFF]/[0.06] hover:text-canvas"
+          ? "border border-[#FFFFFF]/15 text-ivory/70 hover:bg-[#FFFFFF]/[0.06] hover:text-ivory"
           : "border border-border-subtle bg-surface text-ink"
       }`}
     >
@@ -309,6 +313,9 @@ export function Shell({
   }
 
   const visibleNav = NAV_ITEMS.filter((item) => !item.cap || hasCap(item.cap));
+  const mobilePrimaryNav = visibleNav.filter((item) =>
+    MOBILE_PRIMARY_HREFS.includes(item.href)
+  );
   const statusMeta = ONLINE_STATUS_STYLE[onlineState];
   const currentTitle =
     visibleNav.find((n) => pathname.startsWith(n.href))?.label ?? settings.name;
@@ -321,7 +328,7 @@ export function Shell({
 
   const statusLine = (
     <span
-      className="inline-flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-faint"
+      className="inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.14em] text-faint"
       title={`${statusMeta.label}${outboxCount > 0 ? ` (${outboxCount} queued)` : ""}`}
       aria-live="polite"
     >
@@ -331,12 +338,61 @@ export function Shell({
       />
       {statusMeta.label}
       {outboxCount > 0 && (
-        <span className="rounded-full bg-gold px-1.5 py-px text-[10px] font-bold tracking-normal text-navy">
+        <span className="rounded-full bg-primary px-1.5 py-px text-[10px] font-bold tracking-normal text-white">
           {outboxCount}
         </span>
       )}
     </span>
   );
+
+  const brandLockup = (
+    <Link href="/pos" aria-label={`Ember POS, ${settings.name}`} className="flex items-center gap-3">
+      <BrandMark className="h-11 w-11" />
+      <span className="min-w-0">
+        <span className="font-display block truncate text-[19px] font-extrabold leading-none tracking-wide text-ivory">
+          EMBER
+        </span>
+        <span className="mt-1 block truncate text-[11px] font-semibold text-gold">{settings.name}</span>
+      </span>
+    </Link>
+  );
+
+  const navLinks = (onNavigate?: () => void) => {
+    const groups: Array<NavItem["group"]> = ["Service", "Manage"];
+    return groups.map((group) => {
+      const items = visibleNav.filter((i) => i.group === group);
+      if (items.length === 0) return null;
+      return (
+        <div key={group} className="mb-4">
+          <p className="px-3 pb-2 text-[10px] font-bold uppercase tracking-[0.22em] text-ivory/40">
+            {group}
+          </p>
+          <div className="space-y-1">
+            {items.map((item) => {
+              const Icon = item.icon;
+              const active = pathname.startsWith(item.href);
+              return (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  aria-current={active ? "page" : undefined}
+                  onClick={onNavigate}
+                  className={`flex min-h-[48px] items-center gap-3 rounded-2xl px-3.5 text-sm transition active:scale-[0.98] ${
+                    active
+                      ? "bg-primary font-bold text-white shadow-[0_10px_24px_-10px_rgb(188_74_31/0.9)]"
+                      : "font-semibold text-ivory/65 hover:bg-[#FFFFFF]/[0.05] hover:text-ivory"
+                  }`}
+                >
+                  <Icon className="h-5 w-5 shrink-0" />
+                  <span>{item.label}</span>
+                </Link>
+              );
+            })}
+          </div>
+        </div>
+      );
+    });
+  };
 
   return (
     <SyncContext.Provider
@@ -355,63 +411,28 @@ export function Shell({
     >
       <div className="flex min-h-[100dvh] flex-col md:flex-row">
         {/* Desktop sidebar */}
-        <aside className="sticky top-0 hidden h-screen w-60 shrink-0 flex-col bg-navy text-ivory md:flex">
-          <div className="px-6 pb-6 pt-7">
-            <Link href="/pos" aria-label={settings.name} className="flex items-center gap-3">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/icon.svg" alt="" width={40} height={40} className="rounded-lg" />
-              <span className="min-w-0">
-                <span className="font-display block truncate text-lg font-semibold leading-tight tracking-wide">
-                  {settings.name}
-                </span>
-                <span className="mt-1 block h-px w-8 bg-gold" aria-hidden="true" />
-              </span>
-            </Link>
-          </div>
+        <aside className="sticky top-0 hidden h-[100dvh] w-64 shrink-0 flex-col bg-navy text-ivory md:flex">
+          <div className="px-5 pb-5 pt-6">{brandLockup}</div>
 
-          <p className="px-6 pb-2 text-[10px] font-semibold uppercase tracking-[0.24em] text-gold">
-            Service
-          </p>
-          <nav aria-label="Primary" className="flex-1 space-y-0.5 overflow-y-auto px-3">
-            {visibleNav.map((item) => {
-              const Icon = item.icon;
-              const active = pathname.startsWith(item.href);
-              return (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  aria-current={active ? "page" : undefined}
-                  className={`relative flex min-h-[44px] items-center gap-3 rounded-lg px-3.5 text-sm transition ${
-                    active
-                      ? "bg-[#FFFFFF]/[0.06] font-semibold text-canvas"
-                      : "font-medium text-faint hover:bg-[#FFFFFF]/[0.04] hover:text-canvas"
-                  }`}
-                >
-                  {active && (
-                    <span className="absolute left-0 top-1/2 h-5 w-[2px] -translate-y-1/2 rounded-full bg-gold" aria-hidden="true" />
-                  )}
-                  <Icon className={`h-[18px] w-[18px] shrink-0 ${active ? "text-gold" : ""}`} />
-                  <span>{item.label}</span>
-                </Link>
-              );
-            })}
+          <nav aria-label="Primary" className="flex-1 overflow-y-auto px-3">
+            {navLinks()}
           </nav>
 
-          <div className="flex items-center justify-between border-t border-[#FFFFFF]/10 px-6 py-4">
+          <div className="flex items-center justify-between border-t border-[#FFFFFF]/10 px-6 py-3.5">
             {statusLine}
             {themeButton(true)}
           </div>
 
-          <div className="flex items-center gap-3 border-t border-[#FFFFFF]/10 px-6 py-5">
+          <div className="flex items-center gap-3 border-t border-[#FFFFFF]/10 px-5 py-4">
             <span
-              className="font-display flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-gold/50 text-sm font-semibold text-gold"
+              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-primary text-sm font-extrabold text-white"
               title={`${user.name} (${user.role})`}
             >
               {initials}
             </span>
             <div className="min-w-0 flex-1">
-              <div className="font-display truncate text-sm font-semibold">{user.name}</div>
-              <div className="text-[10px] font-semibold uppercase tracking-[0.18em] text-faint">
+              <div className="truncate text-sm font-bold">{user.name}</div>
+              <div className="text-[10px] font-bold uppercase tracking-[0.18em] text-ivory/45">
                 {user.role}
               </div>
             </div>
@@ -420,7 +441,7 @@ export function Shell({
               onClick={handleLogout}
               aria-label="Sign out"
               title="Sign out"
-              className="flex min-h-[40px] min-w-[40px] items-center justify-center rounded-full text-faint transition hover:bg-[#FFFFFF]/[0.06] hover:text-canvas"
+              className="flex min-h-[40px] min-w-[40px] items-center justify-center rounded-2xl text-ivory/60 transition hover:bg-[#FFFFFF]/[0.06] hover:text-ivory active:scale-95"
             >
               <LogOut className="h-[18px] w-[18px]" />
             </button>
@@ -434,13 +455,12 @@ export function Shell({
               type="button"
               aria-label="Open menu"
               onClick={() => setDrawerOpen(true)}
-              className="flex min-h-[40px] min-w-[40px] items-center justify-center rounded-full border border-border-subtle bg-surface text-ink"
+              className="sticker-btn flex min-h-[40px] min-w-[40px] items-center justify-center rounded-2xl bg-surface text-ink"
             >
               <MenuIcon className="h-5 w-5" />
             </button>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/icon.svg" alt="" width={30} height={30} className="rounded-md" />
-            <span className="font-display text-lg font-semibold text-ink">{currentTitle}</span>
+            <BrandMark className="h-9 w-9" />
+            <span className="font-display text-lg font-extrabold text-ink">{currentTitle}</span>
           </div>
           <div className="flex items-center gap-2.5">
             <span className="[&>span]:text-muted">{statusLine}</span>
@@ -452,61 +472,33 @@ export function Shell({
         {drawerOpen && (
           <div className="fixed inset-0 z-50 flex md:hidden">
             <div
-              className="fixed inset-0 bg-navy/60 backdrop-blur-[2px]"
+              className="fixed inset-0 bg-navy/70 backdrop-blur-[2px]"
               onClick={() => setDrawerOpen(false)}
             />
             <nav
               aria-label="Mobile navigation"
-              className="pop-in relative z-10 flex w-72 flex-col bg-navy p-6 text-ivory"
+              className="pop-in relative z-10 flex w-72 flex-col bg-navy p-5 text-ivory"
             >
               <div className="mb-6 flex items-center justify-between">
-                <span className="flex items-center gap-3">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src="/icon.svg" alt="" width={36} height={36} className="rounded-lg" />
-                  <span className="font-display text-lg font-semibold">{settings.name}</span>
-                </span>
+                {brandLockup}
                 <button
                   type="button"
                   aria-label="Close menu"
                   onClick={() => setDrawerOpen(false)}
-                  className="flex min-h-[40px] min-w-[40px] items-center justify-center rounded-full border border-[#FFFFFF]/15 text-faint"
+                  className="flex min-h-[40px] min-w-[40px] items-center justify-center rounded-2xl border border-[#FFFFFF]/15 text-ivory/70"
                 >
                   <X className="h-5 w-5" />
                 </button>
               </div>
-              <div className="flex-1 space-y-0.5 overflow-y-auto">
-                {visibleNav.map((item) => {
-                  const Icon = item.icon;
-                  const active = pathname.startsWith(item.href);
-                  return (
-                    <Link
-                      key={item.href}
-                      href={item.href}
-                      aria-current={active ? "page" : undefined}
-                      onClick={() => setDrawerOpen(false)}
-                      className={`relative flex min-h-[48px] items-center gap-3 rounded-lg px-3.5 text-sm ${
-                        active
-                          ? "bg-[#FFFFFF]/[0.06] font-semibold text-canvas"
-                          : "font-medium text-faint"
-                      }`}
-                    >
-                      {active && (
-                        <span className="absolute left-0 top-1/2 h-5 w-[2px] -translate-y-1/2 rounded-full bg-gold" aria-hidden="true" />
-                      )}
-                      <Icon className={`h-[18px] w-[18px] shrink-0 ${active ? "text-gold" : ""}`} />
-                      <span>{item.label}</span>
-                    </Link>
-                  );
-                })}
-              </div>
+              <div className="flex-1 overflow-y-auto">{navLinks(() => setDrawerOpen(false))}</div>
               <div className="mt-4 border-t border-[#FFFFFF]/10 pt-4">
-                <p className="mb-3 px-1 text-xs font-medium text-faint">
+                <p className="mb-3 px-1 text-xs font-semibold text-ivory/55">
                   {user.name} · <span className="uppercase tracking-[0.14em]">{user.role}</span>
                 </p>
                 <button
                   type="button"
                   onClick={handleLogout}
-                  className="flex min-h-[48px] w-full items-center gap-3 rounded-lg border border-[#FFFFFF]/15 px-3.5 text-sm font-semibold text-canvas"
+                  className="flex min-h-[48px] w-full items-center gap-3 rounded-2xl border border-[#FFFFFF]/15 px-3.5 text-sm font-bold text-ivory"
                 >
                   <LogOut className="h-[18px] w-[18px] text-gold" />
                   <span>Sign out</span>
@@ -517,21 +509,21 @@ export function Shell({
         )}
 
         {/* Main content */}
-        <div className="flex min-w-0 flex-1 flex-col pb-[72px] md:pb-0">
+        <div className="flex min-w-0 flex-1 flex-col pb-[76px] md:pb-0">
           {waitingWorker && (
             <div
               role="status"
               aria-live="polite"
-              className="flex items-center justify-between gap-3 border-b border-border-subtle bg-neutral-btn px-4 py-2 text-sm font-medium text-ink"
+              className="flex items-center justify-between gap-3 border-b border-border-subtle bg-sand px-4 py-2 text-sm font-semibold text-ink"
             >
               <span className="flex items-center gap-2">
-                <RefreshCw className="h-4 w-4 text-gold" />
+                <RefreshCw className="h-4 w-4 text-primary" />
                 An update is ready. Drafts and the offline queue are preserved.
               </span>
               <button
                 type="button"
                 onClick={() => waitingWorker.postMessage({ type: "SKIP_WAITING" })}
-                className="min-h-[36px] shrink-0 rounded-full bg-navy px-4 text-xs font-semibold uppercase tracking-[0.1em] text-ivory"
+                className="min-h-[36px] shrink-0 rounded-full bg-primary px-4 text-xs font-bold uppercase tracking-[0.1em] text-white active:scale-95"
               >
                 Reload
               </button>
@@ -540,13 +532,13 @@ export function Shell({
           <main className="min-w-0 flex-1">{children}</main>
         </div>
 
-        {/* Mobile bottom tab bar */}
+        {/* Mobile bottom tab bar: service core only, everything else lives in the drawer */}
         <nav
           aria-label="Mobile"
           style={{ paddingBottom: "max(6px, env(safe-area-inset-bottom))" }}
-          className="fixed inset-x-0 bottom-0 z-40 flex items-stretch border-t border-border-subtle bg-surface/95 px-1.5 py-1.5 backdrop-blur md:hidden"
+          className="fixed inset-x-0 bottom-0 z-40 flex items-stretch border-t border-border-subtle bg-surface/95 px-2 py-1.5 backdrop-blur md:hidden"
         >
-          {visibleNav.map((item) => {
+          {mobilePrimaryNav.map((item) => {
             const Icon = item.icon;
             const active = pathname.startsWith(item.href);
             return (
@@ -555,13 +547,20 @@ export function Shell({
                 href={item.href}
                 aria-label={item.label}
                 aria-current={active ? "page" : undefined}
-                className={`flex min-h-[52px] min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-lg ${
-                  active ? "text-ink" : "text-faint"
+                className={`flex min-h-[56px] min-w-0 flex-1 flex-col items-center justify-center gap-1 rounded-2xl ${
+                  active ? "text-primary" : "text-faint"
                 }`}
               >
-                <span className={`h-1 w-1 rounded-full ${active ? "bg-gold" : "bg-transparent"}`} aria-hidden="true" />
-                <Icon className={`h-5 w-5 ${active ? "text-gold" : ""}`} />
-                <span className={`text-[10px] ${active ? "font-semibold" : "font-medium"}`}>{item.short}</span>
+                <span
+                  className={`flex items-center justify-center rounded-full px-3.5 py-1 transition ${
+                    active ? "bg-primary text-white" : ""
+                  }`}
+                >
+                  <Icon className="h-5 w-5" />
+                </span>
+                <span className={`text-[10px] ${active ? "font-extrabold text-ink" : "font-bold"}`}>
+                  {item.short}
+                </span>
               </Link>
             );
           })}

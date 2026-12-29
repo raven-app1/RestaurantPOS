@@ -41,7 +41,7 @@ export default async function AppLayout({
         capabilities: [...ROLE_CAPABILITIES[session.role]],
       }}
       settings={{
-        name: settings?.name ?? "RestroPOS",
+        name: settings?.name ?? "My Restaurant",
         currency: settings?.currency ?? "USD",
         taxBps: settings?.taxBps ?? 1000,
         taxInclusive: settings?.taxInclusive ?? false,

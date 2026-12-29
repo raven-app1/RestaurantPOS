@@ -142,6 +142,7 @@ export function ReceiptPrint({
 
       <hr className="my-2 border-dashed border-[#000000]" />
       <div className="text-center text-[10px]">{receipt.footer}</div>
+      <div className="text-center text-[9px]">Powered by Ember POS</div>
     </div>
   );
 }

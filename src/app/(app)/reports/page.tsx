@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import {
   Banknote,
+  BarChart3,
   CalendarDays,
   CreditCard,
   Download,
@@ -142,7 +143,7 @@ export default function ReportsPage() {
 
   return (
     <div className="mx-auto max-w-5xl space-y-5 p-4">
-      <PageHead emoji="" title="Reports" hint={report ? ` ${report.timezone}` : ` ${settings.timezone}`}>
+      <PageHead icon={BarChart3} emoji="" title="Reports" hint={report ? `All amounts in ${report.timezone}` : `All amounts in ${settings.timezone}`}>
         <div className="sticker-card flex rounded-full p-1" role="group" aria-label="Report window">
           {WINDOWS.map((w) => (
             <button
@@ -153,7 +154,7 @@ export default function ReportsPage() {
               onClick={() => setDays(w.value)}
               className={`flex min-h-[40px] items-center gap-1 rounded-full border-2 px-3 text-xs font-extrabold ${
                 days === w.value
-                  ? " border-ink bg-gold text-coal"
+                  ? "border-transparent bg-navy text-ivory shadow"
                   : "border-transparent text-muted"
               }`}
             >
@@ -164,7 +165,7 @@ export default function ReportsPage() {
         </div>
         <a
           href={`/api/reports?days=${days}&format=csv`}
-          className="sticker-btn inline-flex min-h-[48px] items-center gap-1.5 rounded-full bg-primary px-4 text-sm font-black text-surface"
+          className="sticker-btn inline-flex min-h-[48px] items-center gap-1.5 rounded-full bg-primary px-4 text-sm font-black text-white"
         >
           <Download className="h-4 w-4" aria-hidden="true" />
           CSV
@@ -189,16 +190,33 @@ export default function ReportsPage() {
             {stats.map((s) => {
               const Icon = s.icon;
               return (
-                <div key={s.key} className={`sticker-card ${s.rotate} p-4`} style={{ backgroundColor: s.bg }}>
+                <div key={s.key} className={`sticker-card p-4 ${s.key === "net" ? "bg-navy lg:col-span-2" : ""}`} style={s.key === "net" ? undefined : { backgroundColor: s.bg }}>
                   <div className="flex items-center justify-between">
                     <span className="text-2xl" aria-hidden="true">{s.emoji}</span>
-                    <Icon className="h-5 w-5 text-ink" aria-hidden="true" />
+                    <Icon className={`h-5 w-5 ${s.key === "net" ? "text-gold" : "text-ink"}`} aria-hidden="true" />
                   </div>
-                  <div className="mt-2 text-xs font-black uppercase tracking-wide text-muted">{s.label}</div>
-                  <div className="mt-0.5 break-words text-xl font-black text-ink">{s.value}</div>
+                  <div className={`mt-2 text-xs font-black uppercase tracking-wide ${s.key === "net" ? "text-ivory/55" : "text-muted"}`}>{s.label}</div>
+                  <div className={`mt-0.5 break-words font-black ${s.key === "net" ? "font-display text-3xl text-ivory" : "text-xl text-ink"}`}>{s.value}</div>
                 </div>
               );
             })}
+          </div>
+
+          <div className="grid grid-cols-2 gap-3">
+            <div className="sticker-card flex items-center justify-between gap-3 p-4">
+              <span>
+                <span className="block text-xs font-black uppercase tracking-wide text-muted">Tax collected</span>
+                <span className="font-display mt-0.5 block text-xl font-extrabold text-ink">{formatMoney(report.summary.taxCollectedCents, report.currency)}</span>
+              </span>
+              <Banknote className="h-6 w-6 shrink-0 text-primary" aria-hidden="true" />
+            </div>
+            <div className="sticker-card flex items-center justify-between gap-3 p-4">
+              <span>
+                <span className="block text-xs font-black uppercase tracking-wide text-muted">Discounts given</span>
+                <span className="font-display mt-0.5 block text-xl font-extrabold text-ink">{formatMoney(report.summary.discountTotalCents, report.currency)}</span>
+              </span>
+              <TrendingDown className="h-6 w-6 shrink-0 text-primary" aria-hidden="true" />
+            </div>
           </div>
 
           <div className="grid gap-4 lg:grid-cols-2">
@@ -219,9 +237,9 @@ export default function ReportsPage() {
                           {formatMoney(d.netSalesCents, report.currency)}
                         </span>
                       </div>
-                      <div className="h-3.5 w-full rounded-full border-2 border-ink bg-neutral-btn">
+                      <div className="h-3.5 w-full rounded-full border border-border-subtle bg-neutral-btn">
                         <div
-                          className="h-full rounded-full bg-gold"
+                          className="h-full rounded-full bg-gradient-to-r from-primary to-gold"
                           style={{
                             width: `${Math.max(
                               3,
@@ -261,7 +279,7 @@ export default function ReportsPage() {
                             </span>
                             <Icon className="h-4 w-4" aria-hidden="true" />
                             {m.method}
-                            <span className="sticker-badge bg-ink px-1.5 py-0.5 text-[10px] font-black text-gold">
+                            <span className="sticker-badge bg-navy px-1.5 py-0.5 text-[10px] font-black text-gold">
                               ×{m.count}
                             </span>
                           </span>
@@ -269,7 +287,7 @@ export default function ReportsPage() {
                             {formatMoney(m.netSalesCents, report.currency)}
                           </span>
                         </div>
-                        <div className="h-3.5 w-full rounded-full border-2 border-ink bg-neutral-btn">
+                        <div className="h-3.5 w-full rounded-full border border-border-subtle bg-neutral-btn">
                           <div
                             className="h-full rounded-full bg-primary"
                             style={{
@@ -300,7 +318,7 @@ export default function ReportsPage() {
                 {report.topItems.map((item, i) => (
                   <li
                     key={item.name}
-                    className="flex items-center justify-between gap-3 rounded-2xl border-2 border-ink bg-canvas px-3 py-2"
+                    className="flex items-center justify-between gap-3 rounded-2xl border border-border-subtle bg-canvas px-3 py-2"
                   >
                     <span className="flex min-w-0 items-center gap-2.5">
                       <span className="font-display flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-gold/40 text-sm font-semibold text-primary" aria-hidden="true">{MEDALS[i] ?? i + 1}</span>

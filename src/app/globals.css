@@ -1,43 +1,45 @@
 @import "tailwindcss";
 
-/* ---- Theme tokens (light ivory / dark noir) ---- */
+/* ---- Ember design tokens (light cream / dark espresso) ----
+   One accent locked across the app: terracotta. Amber is a highlight
+   for prices and badges only. Warm neutrals throughout, no cool grays. */
 :root {
-  --bg: #faf7f2;
-  --surface: #ffffff;
-  --ink: #1c1917;
-  --muted: #78716c;
-  --faint: #a8a29e;
-  --border: #e9e2d4;
-  --sand: #f3eee3;
-  --primary: #8c4a2f;
-  --gold: #b08d57;
-  --navy: #17130e;
-  --tile-1: #f5efe3;
-  --tile-2: #efe7da;
-  --tile-3: #e9ede4;
-  --tile-4: #f3e9e2;
-  --tile-5: #eaeff1;
-  --tile-6: #f7f1e5;
+  --bg: #faf1e3;
+  --surface: #fffdf8;
+  --ink: #2b1a12;
+  --muted: #7a5c44;
+  --faint: #a98f77;
+  --border: #ebd8be;
+  --sand: #f5e6ce;
+  --primary: #bc4a1f;
+  --gold: #f0a022;
+  --navy: #241511;
+  --tile-1: #fbdfc8;
+  --tile-2: #f6e3b4;
+  --tile-3: #e6e9c9;
+  --tile-4: #f8dccf;
+  --tile-5: #fbeed3;
+  --tile-6: #eedbc0;
   color-scheme: light;
 }
 
 [data-theme="dark"] {
-  --bg: #14110d;
-  --surface: #1e1a15;
-  --ink: #f2ede3;
-  --muted: #b4aa9c;
-  --faint: #8a8175;
-  --border: #332e25;
-  --sand: #29241c;
-  --primary: #c08552;
-  --gold: #c6a15b;
-  --navy: #0d0b09;
-  --tile-1: #2b2519;
-  --tile-2: #2e2820;
-  --tile-3: #232a22;
-  --tile-4: #2e2420;
-  --tile-5: #20262a;
-  --tile-6: #2b251c;
+  --bg: #1c120c;
+  --surface: #2b1c13;
+  --ink: #fbefe3;
+  --muted: #c9ab8f;
+  --faint: #94765e;
+  --border: #473322;
+  --sand: #37271a;
+  --primary: #e0703a;
+  --gold: #f5b544;
+  --navy: #150b06;
+  --tile-1: #40281a;
+  --tile-2: #3f3018;
+  --tile-3: #2c2f1e;
+  --tile-4: #3d2620;
+  --tile-5: #40331c;
+  --tile-6: #38291a;
   color-scheme: dark;
 }
 
@@ -52,16 +54,16 @@
   --color-faint: var(--faint);
   --color-primary: var(--primary);
   --color-gold: var(--gold);
-  --color-ivory: #faf7f2;
-  --color-coal: #17130e;
+  --color-ivory: #fff6ea;
+  --color-coal: #241511;
   --color-status-new: #3b82f6;
   --color-status-preparing: #f59e0b;
   --color-status-ready: #22c55e;
   --color-status-served: #64748b;
   --color-status-held: #f97316;
   --color-status-danger: #ef4444;
-  --font-sans: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  --font-display: "Playfair Display", "Didot", "Bodoni MT", Georgia, "Times New Roman", serif;
+  --font-sans: var(--font-body), ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-display: var(--font-display-next), "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
 }
 
 * {
@@ -70,26 +72,30 @@
 
 html {
   -webkit-tap-highlight-color: transparent;
+  scroll-behavior: smooth;
 }
 
 body {
   background-color: var(--bg);
+  background-image: radial-gradient(rgb(188 74 31 / 0.055) 1px, transparent 1.1px);
+  background-size: 22px 22px;
   color: var(--ink);
   font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
   transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+[data-theme="dark"] body {
+  background-image: radial-gradient(rgb(224 112 58 / 0.07) 1px, transparent 1.1px);
 }
 
 h1,
 h2,
 h3 {
   font-family: var(--font-display);
-  letter-spacing: 0.005em;
-}
-
-.font-display {
-  font-family: var(--font-display);
+  letter-spacing: -0.01em;
 }
 
 button,
@@ -110,36 +116,37 @@ textarea {
 }
 
 :focus-visible {
-  outline: 2px solid var(--gold);
+  outline: 2px solid var(--primary);
   outline-offset: 2px;
 }
 
 ::selection {
-  background: var(--gold);
+  background: var(--primary);
   color: #ffffff;
 }
 
-/* Quiet luxury surfaces (legacy class names retained) */
+/* Ember surfaces. Legacy class names retained so every screen inherits the new look. */
 .sticker-card {
   background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: 18px;
-  box-shadow: 0 1px 2px rgb(0 0 0 / 0.04), 0 12px 32px -16px rgb(0 0 0 / 0.10);
+  border-radius: 24px;
+  box-shadow: 0 1px 2px rgb(90 40 10 / 0.05), 0 16px 36px -22px rgb(120 53 15 / 0.35);
 }
 
 .sticker-btn {
-  border: 1px solid rgb(127 115 95 / 0.25);
-  box-shadow: 0 1px 2px rgb(0 0 0 / 0.05);
+  border: 1px solid var(--border);
+  box-shadow: 0 1px 2px rgb(90 40 10 / 0.06);
   transition: transform 0.12s ease, box-shadow 0.12s ease, background-color 0.12s ease, border-color 0.12s ease;
 }
 
 .sticker-btn:hover:not(:disabled) {
   transform: translateY(-1px);
-  box-shadow: 0 4px 14px -6px rgb(0 0 0 / 0.18);
+  box-shadow: 0 6px 16px -8px rgb(120 53 15 / 0.4);
 }
 
 .sticker-btn:active:not(:disabled) {
-  transform: translateY(0);
+  transform: scale(0.97);
+  box-shadow: 0 1px 2px rgb(90 40 10 / 0.08);
 }
 
 .sticker-badge {
@@ -150,19 +157,19 @@ textarea {
 
 .sticker-tile {
   border: 1px solid var(--border);
-  border-radius: 18px;
-  box-shadow: 0 1px 2px rgb(0 0 0 / 0.04), 0 10px 28px -14px rgb(0 0 0 / 0.10);
+  border-radius: 20px;
+  box-shadow: 0 1px 2px rgb(90 40 10 / 0.05), 0 12px 28px -16px rgb(120 53 15 / 0.3);
   transition: transform 0.14s ease, box-shadow 0.14s ease, border-color 0.14s ease;
 }
 
 .sticker-tile:hover:not(:disabled) {
   transform: translateY(-2px);
-  border-color: var(--gold);
-  box-shadow: 0 4px 8px rgb(0 0 0 / 0.04), 0 18px 36px -16px rgb(0 0 0 / 0.14);
+  border-color: var(--primary);
+  box-shadow: 0 4px 8px rgb(90 40 10 / 0.05), 0 20px 36px -16px rgb(188 74 31 / 0.45);
 }
 
 .sticker-tile:active:not(:disabled) {
-  transform: translateY(0);
+  transform: scale(0.98);
 }
 
 .wiggle-hover {
@@ -174,17 +181,26 @@ textarea {
 }
 
 @keyframes pop-in {
-  from { opacity: 0; transform: translateY(6px); }
-  to { opacity: 1; transform: translateY(0); }
+  from { opacity: 0; transform: translateY(8px) scale(0.99); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
 }
 
 .pop-in {
   animation: pop-in 0.22s ease-out;
 }
 
+@keyframes ticket-in {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.ticket-in {
+  animation: ticket-in 0.3s ease-out;
+}
+
 @media (max-width: 639px) {
   .sheet-panel {
-    border-radius: 24px 24px 0 0 !important;
+    border-radius: 28px 28px 0 0 !important;
     border-bottom: none !important;
     width: 100%;
   }
@@ -201,7 +217,8 @@ textarea {
 @media (prefers-reduced-motion: reduce) {
   .sticker-btn,
   .sticker-tile,
-  .pop-in {
+  .pop-in,
+  .ticket-in {
     animation: none;
     transition: none;
   }

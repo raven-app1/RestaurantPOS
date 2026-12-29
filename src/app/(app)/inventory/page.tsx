@@ -109,9 +109,10 @@ export default function InventoryPage() {
   return (
     <div className="mx-auto max-w-5xl space-y-5 p-4">
       <PageHead
+        icon={Package}
         emoji=""
         title="Stock"
-        hint={lowCount > 0 ? ` ${lowCount} low!` : " all stocked"}
+        hint={lowCount > 0 ? `${lowCount} below threshold` : "Everything stocked"}
       >
         <span className="sticker-badge flex items-center gap-1.5 bg-surface px-3 py-2 text-sm font-black text-ink">
           <Package className="h-4 w-4 text-primary" aria-hidden="true" />
@@ -122,6 +123,13 @@ export default function InventoryPage() {
       {error && (
         <div role="alert" className="sticker-card flex items-center gap-2 bg-[#FEE2E2] px-3 py-2 text-sm font-bold text-[#991B1B]">
            {error}
+        </div>
+      )}
+
+      {lowCount > 0 && (
+        <div role="alert" className="flex items-center gap-2.5 rounded-3xl border border-[#F3C6AE] bg-[#FDEEE4] px-4 py-3 text-sm font-bold text-[#9A3412]">
+          <AlertTriangle className="h-5 w-5 shrink-0" aria-hidden="true" />
+          <span>{lowCount} {lowCount === 1 ? "ingredient is" : "ingredients are"} below threshold. Restock before the rush.</span>
         </div>
       )}
 
@@ -137,7 +145,7 @@ export default function InventoryPage() {
             id="inv-item"
             value={adjustItemId}
             onChange={(e) => setAdjustItemId(e.target.value)}
-            className="min-h-[48px] w-full rounded-full border-2 border-ink bg-surface px-3 text-sm font-extrabold"
+            className="min-h-[52px] w-full rounded-2xl border border-border-subtle bg-surface px-3 text-sm font-extrabold"
           >
             {items.map((item) => (
               <option key={item.id} value={item.id}>
@@ -165,7 +173,7 @@ export default function InventoryPage() {
                   onClick={() => setAdjustReason(r.value)}
                   className={`flex min-h-[40px] items-center gap-1 rounded-full border-2 px-2.5 text-xs font-extrabold ${
                     active
-                      ? " border-ink bg-gold text-coal"
+                      ? "border-transparent bg-navy text-ivory shadow"
                       : "border-transparent text-muted"
                   }`}
                 >
@@ -188,12 +196,12 @@ export default function InventoryPage() {
             required
             value={adjustDelta}
             onChange={(e) => setAdjustDelta(e.target.value)}
-            className="min-h-[48px] w-28 rounded-full border-2 border-ink bg-surface px-3 text-center text-base font-black"
+            className="min-h-[52px] w-28 rounded-2xl border border-border-subtle bg-surface px-3 text-center text-base font-black"
           />
         </div>
         <button
           type="submit"
-          className="sticker-btn flex min-h-[48px] items-center gap-1.5 rounded-full bg-primary px-5 text-sm font-black text-surface"
+          className="sticker-btn flex min-h-[48px] items-center gap-1.5 rounded-full bg-primary px-5 text-sm font-black text-white"
         >
           <Check className="h-5 w-5" aria-hidden="true" />
           Apply
@@ -246,7 +254,7 @@ export default function InventoryPage() {
                    &lt; {item.lowStockThreshold} {item.unit}
                 </span>
               </div>
-              <div className="mt-2 h-3 w-full overflow-hidden rounded-full border-2 border-ink bg-neutral-btn" aria-hidden="true">
+              <div className="mt-2 h-3 w-full overflow-hidden rounded-full border border-border-subtle bg-neutral-btn" aria-hidden="true">
                 <div
                   className="h-full rounded-full"
                   style={{
@@ -270,7 +278,7 @@ export default function InventoryPage() {
             {movements.slice(0, 15).map((m) => (
               <li
                 key={m.id}
-                className="flex items-center justify-between gap-3 rounded-2xl border-2 border-ink bg-canvas px-3 py-2"
+                className="flex items-center justify-between gap-3 rounded-2xl border border-border-subtle bg-canvas px-3 py-2"
               >
                 <span className="flex items-center gap-2 font-bold text-ink">
                   <span

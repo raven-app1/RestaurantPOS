@@ -1,11 +1,11 @@
 {
-  "name": "RestroPOS",
-  "short_name": "RestroPOS",
-  "description": "Responsive restaurant POS, floor plan, kitchen display, and inventory system.",
+  "name": "Ember POS",
+  "short_name": "Ember",
+  "description": "Restaurant POS with floor plan, kitchen display, and inventory system.",
   "start_url": "/pos",
   "display": "standalone",
-  "background_color": "#FAF7F2",
-  "theme_color": "#17130E",
+  "background_color": "#FAF1E3",
+  "theme_color": "#241511",
   "icons": [
     {
       "src": "/icon.svg",

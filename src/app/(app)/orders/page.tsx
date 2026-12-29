@@ -7,6 +7,7 @@ import {
   Banknote,
   Bike,
   ChefHat,
+  ClipboardList,
   Clock,
   Flame,
   PauseCircle,
@@ -26,7 +27,7 @@ import { ReceiptPrint, type ReceiptData } from "@/components/ReceiptPrint.tsx";
 import { EmptyState, FoodSticker, KitchenPill, PageHead, PayPill } from "@/components/ui.tsx";
 import { createClientId } from "@/lib/offline-queue.ts";
 import { formatMoney } from "@/lib/money.ts";
-import type { KitchenStatus, PaymentStatus } from "@/lib/status.ts";
+import { STATUS_STYLE, type KitchenStatus, type PaymentStatus } from "@/lib/status.ts";
 
 interface OrderSummary {
   id: string;
@@ -205,7 +206,7 @@ export default function OrdersPage() {
 
   return (
     <div className="mx-auto max-w-6xl space-y-4 p-4">
-      <PageHead emoji="" title="Orders" hint="Tap a ticket ">
+      <PageHead icon={ClipboardList} emoji="" title="Orders" hint="Tap a ticket to open it">
         <div className="relative w-full sm:w-auto">
           <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" aria-hidden="true" />
           <input
@@ -214,7 +215,7 @@ export default function OrdersPage() {
             placeholder=" #104 · T8"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            className="sticker-card min-h-[48px] w-full rounded-full py-2 pl-10 pr-3 text-sm font-bold sm:w-52"
+            className="sticker-card min-h-[52px] w-full rounded-2xl py-2 pl-10 pr-3 text-sm font-bold sm:w-64"
           />
         </div>
       </PageHead>
@@ -231,7 +232,7 @@ export default function OrdersPage() {
               onClick={() => setStatusFilter(f.value)}
               className={`flex min-h-[42px] shrink-0 items-center gap-1.5 rounded-full border-2 px-3.5 text-xs font-extrabold ${
                 active
-                  ? " border-ink bg-gold text-coal"
+                  ? "border-transparent bg-navy text-ivory shadow"
                   : "sticker-btn bg-surface text-ink"
               }`}
             >
@@ -270,9 +271,10 @@ export default function OrdersPage() {
                 onClick={() => void openDetail(order)}
                 aria-label={`Order ${order.orderNumber}, ${order.tableCode ?? order.type}, ${formatMoney(order.totalCents, settings.currency)}`}
                 className="sticker-tile pop-in rounded-3xl bg-surface p-4 text-left"
+                style={{ borderLeft: `5px solid ${STATUS_STYLE[order.kitchenStatus].accentHex}` }}
               >
                 <div className="flex items-start justify-between gap-2">
-                  <span className="sticker-badge bg-ink px-2.5 py-1 text-lg font-black text-gold">
+                  <span className="rounded-full bg-navy px-3 py-1 font-display text-xl font-extrabold text-gold">
                     #{order.orderNumber}
                   </span>
                   <span className="flex flex-col items-end gap-1.5">
@@ -331,13 +333,13 @@ export default function OrdersPage() {
           role="dialog"
           aria-modal="true"
           aria-labelledby="order-detail-title"
-          className="fixed inset-0 z-50 flex items-end justify-center bg-ink/60 sm:items-center sm:p-4"
+          className="fixed inset-0 z-50 flex items-end justify-center bg-navy/70 sm:items-center sm:p-4"
         >
           <div className="sticker-card pop-in sheet-panel max-h-[92dvh] w-full max-w-lg overflow-y-auto p-5">
             <div className="flex items-start justify-between gap-2">
               <div>
                 <div className="flex flex-wrap items-center gap-2">
-                  <h2 id="order-detail-title" className="sticker-badge bg-ink px-2.5 py-1 text-lg font-black text-gold">
+                  <h2 id="order-detail-title" className="rounded-full bg-navy px-3 py-1 font-display text-xl font-extrabold text-gold">
                     #{selected.orderNumber}
                   </h2>
                   <KitchenPill status={selected.kitchenStatus} />
@@ -363,7 +365,7 @@ export default function OrdersPage() {
               {selected.items.map((item, idx) => (
                 <li
                   key={idx}
-                  className="flex items-center justify-between gap-3 rounded-2xl border-2 border-ink bg-canvas px-3 py-2"
+                  className="flex items-center justify-between gap-3 rounded-2xl border border-border-subtle bg-canvas px-3 py-2"
                 >
                   <div className="flex min-w-0 items-center gap-2">
                     <FoodSticker name={item.name} className="text-2xl" />
@@ -373,7 +375,7 @@ export default function OrdersPage() {
                         {item.name}
                       </span>
                       {item.kitchenBatch > 1 && (
-                        <span className="sticker-badge ml-1.5 bg-[#DBEAFE] px-1.5 py-0.5 text-[10px] font-black text-primary">
+                        <span className="sticker-badge ml-1.5 bg-sand px-1.5 py-0.5 text-[10px] font-extrabold text-primary">
                           {item.kitchenBatch}
                         </span>
                       )}
@@ -383,7 +385,7 @@ export default function OrdersPage() {
                         </div>
                       )}
                       {item.note && (
-                        <div className="text-xs font-bold text-[#9A3412]"> {item.note}</div>
+                        <div className="text-xs font-bold text-primary"> {item.note}</div>
                       )}
                     </div>
                   </div>
@@ -417,7 +419,7 @@ export default function OrdersPage() {
                 <button
                   type="button"
                   onClick={() => void updateStatus(selected.id, "new")}
-                  className="sticker-btn flex min-h-[48px] items-center gap-2 rounded-full bg-primary px-4 text-sm font-black text-surface"
+                  className="sticker-btn flex min-h-[48px] items-center gap-2 rounded-full bg-primary px-4 text-sm font-black text-white"
                 >
                   <Flame className="h-4 w-4" aria-hidden="true" /> Fire 
                 </button>
@@ -441,7 +443,7 @@ export default function OrdersPage() {
                   <button
                     type="button"
                     onClick={() => setPayOpen(true)}
-                    className="sticker-btn flex min-h-[48px] items-center gap-2 rounded-full bg-[#3F7A52] px-4 text-sm font-black text-surface"
+                    className="sticker-btn flex min-h-[48px] items-center gap-2 rounded-full bg-[#3F7A52] px-4 text-sm font-black text-white"
                   >
                     <Banknote className="h-4 w-4" aria-hidden="true" /> Pay 
                   </button>
@@ -474,7 +476,7 @@ export default function OrdersPage() {
                     placeholder="Why? (e.g. customer left)"
                     value={cancelReason}
                     onChange={(e) => setCancelReason(e.target.value)}
-                    className="min-h-[40px] w-full rounded-full border-2 border-ink bg-surface px-3 text-xs font-bold"
+                    className="min-h-[40px] w-full rounded-full border border-border-subtle bg-surface px-3 text-xs font-bold"
                   />
                   {selected.kitchenStatus !== "new" &&
                     selected.kitchenStatus !== "held" && (
@@ -498,7 +500,7 @@ export default function OrdersPage() {
                         cancelRestock
                       )
                     }
-                    className="sticker-btn min-h-[40px] rounded-full bg-[#EF4444] px-4 text-xs font-black text-surface"
+                    className="sticker-btn min-h-[40px] rounded-full bg-[#EF4444] px-4 text-xs font-black text-white"
                   >
                      Confirm cancel
                   </button>
@@ -516,7 +518,7 @@ export default function OrdersPage() {
                       placeholder=" Refund reason (required)"
                       value={refundReason}
                       onChange={(e) => setRefundReason(e.target.value)}
-                      className="min-h-[38px] w-full rounded-full border-2 border-ink bg-surface px-3 font-bold"
+                      className="min-h-[38px] w-full rounded-full border border-border-subtle bg-surface px-3 font-bold"
                     />
                     <label className="flex items-center gap-2 font-bold">
                       <input
@@ -534,7 +536,7 @@ export default function OrdersPage() {
                   return (
                     <div
                       key={p.id}
-                      className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border-2 border-ink bg-surface px-3 py-2 text-xs font-bold"
+                      className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-border-subtle bg-surface px-3 py-2 text-xs font-bold"
                     >
                       <div className="flex items-center gap-1.5">
                         <span className="uppercase">{p.method}</span>

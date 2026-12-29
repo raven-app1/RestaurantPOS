@@ -18,7 +18,7 @@ import {
 import { useAppContext } from "@/components/Shell.tsx";
 import { EmptyState, FoodSticker, KitchenPill, tileTone } from "@/components/ui.tsx";
 import { createClientId, enqueueOutbox } from "@/lib/offline-queue.ts";
-import type { KitchenStatus } from "@/lib/status.ts";
+import { STATUS_STYLE, type KitchenStatus } from "@/lib/status.ts";
 
 interface KdsOrderItem {
   name: string;
@@ -171,15 +171,10 @@ export function KdsBoard() {
     <div className="mx-auto max-w-6xl space-y-4 p-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3">
-          <span className="sticker-badge flex h-12 w-12 items-center justify-center bg-primary text-2xl" aria-hidden="true">
-            
-          </span>
+          <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-primary text-white shadow-[0_12px_24px_-10px_rgb(188_74_31/0.8)]" aria-hidden="true"><ChefHat className="h-6 w-6" /></span>
           <div>
-            <h1 className="flex items-center gap-2 text-xl font-black tracking-tight text-ink">
-              Kitchen
-              <ChefHat className="h-5 w-5 text-primary" aria-hidden="true" />
-            </h1>
-            <p className="text-xs font-bold text-muted"> live ·  ETA</p>
+            <h1 className="font-display text-2xl font-extrabold tracking-tight text-ink">Kitchen</h1>
+            <p className="text-xs font-bold text-muted">Live tickets against prep ETA</p>
           </div>
         </div>
 
@@ -191,7 +186,7 @@ export function KdsBoard() {
               onClick={() => setFilter("active")}
               className={`flex min-h-[40px] items-center gap-1.5 rounded-full border-2 px-3 text-xs font-extrabold ${
                 filter === "active"
-                  ? " border-ink bg-primary text-surface"
+                  ? "border-transparent bg-primary text-white shadow-[0_10px_24px_-10px_rgb(188_74_31/0.8)]"
                   : "border-transparent text-muted"
               }`}
             >
@@ -203,7 +198,7 @@ export function KdsBoard() {
               onClick={() => setFilter("held")}
               className={`flex min-h-[40px] items-center gap-1.5 rounded-full border-2 px-3 text-xs font-extrabold ${
                 filter === "held"
-                  ? " border-ink bg-[#F97316] text-surface"
+                  ? "border-transparent bg-gold text-coal"
                   : "border-transparent text-muted"
               }`}
             >
@@ -250,7 +245,7 @@ export function KdsBoard() {
           <EmptyState
             emoji={filter === "held" ? "" : ""}
             title={filter === "held" ? "Nothing held" : "All clear!"}
-            hint={filter === "held" ? "No paused tickets" : "No active tickets — enjoy the calm"}
+            hint={filter === "held" ? "No paused tickets" : "No active tickets. Enjoy the calm."}
           />
         </div>
       ) : (
@@ -274,14 +269,14 @@ export function KdsBoard() {
             return (
               <article
                 key={order.id}
-                className="pop-in flex flex-col justify-between rounded-3xl border-[3px] bg-surface p-4"
-                style={{ borderColor: isOverdue ? "#EF4444" : "#1C1917" }}
+                className="ticket-in flex flex-col justify-between overflow-hidden rounded-3xl border border-border-subtle bg-surface p-4 shadow-[0_2px_6px_rgb(90_40_10/0.06),0_20px_40px_-24px_rgb(120_53_15/0.4)]"
+                style={{ borderTop: `6px solid ${isOverdue ? "#DC2626" : STATUS_STYLE[order.kitchenStatus].accentHex}` }}
               >
                 <div>
                   <div className="flex items-start justify-between gap-2">
                     <div>
                       <div className="flex items-center gap-2">
-                        <span className="sticker-badge bg-ink px-2.5 py-1 text-base font-black text-gold">
+                        <span className="rounded-full bg-navy px-3 py-1 font-display text-xl font-extrabold text-gold">
                           #{order.orderNumber}
                         </span>
                         <span className="flex items-center gap-1 text-sm font-extrabold text-muted">
@@ -297,7 +292,7 @@ export function KdsBoard() {
                         {isOverdue && <span aria-hidden="true"></span>}
                       </div>
                       <div
-                        className="mt-1.5 h-2.5 w-36 overflow-hidden rounded-full border border-ink bg-neutral-btn"
+                        className="mt-1.5 h-2.5 w-36 overflow-hidden rounded-full border border-border-subtle bg-neutral-btn"
                         role="progressbar"
                         aria-valuenow={progress}
                         aria-valuemin={0}
@@ -334,7 +329,7 @@ export function KdsBoard() {
                             {item.name}
                           </span>
                           {item.kitchenBatch > 1 && (
-                            <span className="sticker-badge bg-[#DBEAFE] px-1.5 py-0.5 text-[10px] font-black text-primary">
+                            <span className="sticker-badge bg-sand px-1.5 py-0.5 text-[10px] font-extrabold text-primary">
                               {item.kitchenBatch}
                             </span>
                           )}
@@ -345,7 +340,7 @@ export function KdsBoard() {
                           </span>
                         )}
                         {item.note && (
-                          <span className="sticker-badge ml-10 mt-1 inline-flex w-fit bg-[#FEF3C7] px-2 py-0.5 text-xs font-bold text-[#9A3412]">
+                          <span className="sticker-badge ml-10 mt-1 inline-flex w-fit bg-[#FEF3C7] px-2 py-0.5 text-xs font-bold text-primary">
                              {item.note}
                           </span>
                         )}
@@ -359,7 +354,7 @@ export function KdsBoard() {
                     <button
                       type="button"
                       onClick={() => void advanceOrder(order, "new")}
-                      className="sticker-btn flex min-h-[52px] flex-1 items-center justify-center gap-2 rounded-full bg-primary px-3 text-base font-black text-surface"
+                      className="sticker-btn flex min-h-[52px] flex-1 items-center justify-center gap-2 rounded-full bg-primary px-3 text-base font-black text-white"
                     >
                       <Play className="h-5 w-5" aria-hidden="true" /> Fire 
                     </button>
@@ -377,7 +372,7 @@ export function KdsBoard() {
                     <button
                       type="button"
                       onClick={() => void advanceOrder(order, "ready")}
-                      className="sticker-btn flex min-h-[52px] flex-1 items-center justify-center gap-2 rounded-full bg-[#3F7A52] px-3 text-base font-black text-surface"
+                      className="sticker-btn flex min-h-[52px] flex-1 items-center justify-center gap-2 rounded-full bg-[#3F7A52] px-3 text-base font-black text-white"
                     >
                       <Bell className="h-5 w-5" aria-hidden="true" /> Ready 
                     </button>
@@ -386,7 +381,7 @@ export function KdsBoard() {
                     <button
                       type="button"
                       onClick={() => void advanceOrder(order, "served")}
-                      className="sticker-btn flex min-h-[52px] flex-1 items-center justify-center gap-2 rounded-full bg-ink px-3 text-base font-black text-surface"
+                      className="sticker-btn flex min-h-[52px] flex-1 items-center justify-center gap-2 rounded-full bg-navy px-3 text-base font-black text-white"
                     >
                       <CheckCheck className="h-5 w-5" aria-hidden="true" /> Served 
                     </button>

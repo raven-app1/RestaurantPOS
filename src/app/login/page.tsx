@@ -8,19 +8,20 @@ import {
   ChefHat,
   Eye,
   EyeOff,
+  Flame,
   KeyRound,
   LayoutGrid,
   ShoppingCart,
-  UtensilsCrossed,
   WifiOff,
   X,
 } from "lucide-react";
+import { BrandMark } from "@/components/ui.tsx";
 
 const FEATURES = [
-  { icon: ShoppingCart, title: "Point of sale", text: "Orders in seconds, gracefully." },
-  { icon: ChefHat, title: "Kitchen display", text: "Tickets, timed to perfection." },
-  { icon: LayoutGrid, title: "Floor plan", text: "Every table, at a glance." },
-  { icon: BarChart3, title: "Reporting", text: "Service, measured beautifully." },
+  { icon: ShoppingCart, title: "Point of sale", text: "Tap dishes, fire the order, done." },
+  { icon: ChefHat, title: "Kitchen display", text: "Tickets timed against the ETA." },
+  { icon: LayoutGrid, title: "Floor plan", text: "Every table and its tab at a glance." },
+  { icon: BarChart3, title: "Reports", text: "Sales, tenders, and top dishes." },
 ];
 
 export default function LoginPage() {
@@ -113,61 +114,65 @@ export default function LoginPage() {
     }
   }
 
-  const labelCls =
-    "mb-1.5 block text-[11px] font-semibold uppercase tracking-[0.16em] text-muted";
+  const labelCls = "mb-1.5 block text-sm font-bold text-ink";
   const inputCls =
-    "min-h-[52px] w-full rounded-xl border border-border-subtle bg-surface px-4 pr-12 text-[15px] font-medium text-ink placeholder:text-faint transition focus:border-gold focus:outline-none focus:ring-2 focus:ring-gold/25";
+    "min-h-[54px] w-full rounded-2xl border border-border-subtle bg-surface px-4 pr-12 text-[15px] font-semibold text-ink shadow-[0_1px_2px_rgb(90_40_10/0.05)] placeholder:font-medium placeholder:text-faint transition focus:border-primary focus:outline-none focus:ring-4 focus:ring-primary/20";
 
   return (
     <main className="flex min-h-[100dvh] flex-col lg:grid lg:grid-cols-[1.05fr_1fr]">
       {/* Brand panel */}
       <section
-        aria-label="RestaurantPOS"
+        aria-label="Ember POS"
         className="relative overflow-hidden bg-navy px-6 py-8 text-ivory sm:px-10 lg:flex lg:flex-col lg:justify-between lg:px-14 lg:py-12"
       >
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -left-24 -top-24 h-72 w-72 rounded-full bg-primary/40 blur-3xl"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -bottom-32 right-0 h-80 w-80 rounded-full bg-gold/20 blur-3xl"
+        />
         <div className="relative flex items-center gap-3.5">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/icon.svg" alt="" width={44} height={44} className="rounded-lg" />
+          <BrandMark className="h-12 w-12" />
           <div>
-            <p className="font-display text-xl font-semibold leading-none tracking-wide">
-              Restro<span className="text-gold">POS</span>
-            </p>
-            <p className="mt-1.5 text-[10px] font-semibold uppercase tracking-[0.24em] text-faint">
-              Fine dining, orchestrated
+            <p className="font-display text-[22px] font-extrabold leading-none tracking-wide">EMBER</p>
+            <p className="mt-1.5 text-[11px] font-bold uppercase tracking-[0.24em] text-gold">
+              Restaurant POS
             </p>
           </div>
         </div>
 
-        <div className="relative mt-6 lg:mt-0">
-          <span className="mb-3 block h-px w-12 bg-gold lg:mb-4" aria-hidden="true" />
-          <h2 className="font-display max-w-md text-3xl font-medium leading-[1.15] sm:text-4xl lg:text-5xl">
-            Service, perfected.
+        <div className="relative mt-8 lg:mt-0">
+          <h2 className="font-display max-w-md text-3xl font-extrabold leading-[1.12] sm:text-4xl lg:text-5xl">
+            Fire orders fast.
+            <span className="block text-gold">From table to till.</span>
           </h2>
-          <p className="mt-4 hidden max-w-md text-[15px] leading-relaxed text-[#CFC8B8] lg:block">
-            From the first greeting to the final course — one quiet system
-            keeping the entire floor in perfect rhythm.
+          <p className="mt-4 hidden max-w-md text-[15px] leading-relaxed text-ivory/70 lg:block">
+            One system for the counter, the kitchen rail, and the floor.
+            Built for the rush, calm the rest of the time.
           </p>
 
-          <ul className="mt-8 hidden divide-y divide-[#FFFFFF]/10 border-y border-[#FFFFFF]/10 lg:block">
+          <ul className="mt-8 hidden space-y-2 lg:block">
             {FEATURES.map((f) => {
               const Icon = f.icon;
               return (
-                <li key={f.title} className="flex items-center gap-4 py-4">
-                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-gold/40" aria-hidden="true">
-                    <Icon className="h-[18px] w-[18px] text-gold" />
+                <li key={f.title} className="flex items-center gap-4 rounded-3xl border border-[#FFFFFF]/10 bg-[#FFFFFF]/[0.04] px-4 py-3.5">
+                  <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-primary text-white" aria-hidden="true">
+                    <Icon className="h-5 w-5" />
                   </span>
                   <span>
-                    <span className="font-display block text-base font-semibold">{f.title}</span>
-                    <span className="block text-[13px] text-faint">{f.text}</span>
+                    <span className="font-display block text-base font-bold">{f.title}</span>
+                    <span className="block text-[13px] font-medium text-ivory/60">{f.text}</span>
                   </span>
                 </li>
               );
             })}
           </ul>
 
-          <p className="mt-6 hidden items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.18em] text-faint lg:flex">
-            <WifiOff className="h-3.5 w-3.5 text-gold" aria-hidden="true" />
-            Offline-ready · drafts preserved
+          <p className="mt-6 hidden items-center gap-2 text-[12px] font-bold text-ivory/50 lg:flex">
+            <WifiOff className="h-4 w-4 text-gold" aria-hidden="true" />
+            Offline-ready. Drafts and queued orders stay on this device.
           </p>
         </div>
       </section>
@@ -176,27 +181,23 @@ export default function LoginPage() {
       <section aria-label="Sign in" className="flex flex-1 items-center justify-center px-6 py-10 sm:px-10">
         <div className="pop-in w-full max-w-sm">
           <div className="mb-7">
-            <span className="mb-4 flex h-12 w-12 items-center justify-center rounded-full border border-border-subtle bg-surface" aria-hidden="true">
-              {mustChange ? (
-                <KeyRound className="h-5 w-5 text-gold" />
-              ) : (
-                <UtensilsCrossed className="h-5 w-5 text-gold" />
-              )}
+            <span className="mb-4 flex h-[52px] w-[52px] items-center justify-center rounded-3xl border border-border-subtle bg-sand text-primary" aria-hidden="true">
+              {mustChange ? <KeyRound className="h-6 w-6" /> : <Flame className="h-6 w-6" />}
             </span>
-            <h1 className="font-display text-3xl font-semibold tracking-tight text-ink">
-              {mustChange ? "A new key, please" : "Welcome back"}
+            <h1 className="font-display text-[32px] font-extrabold leading-tight tracking-tight text-ink">
+              {mustChange ? "Set a new password" : "Welcome back"}
             </h1>
-            <p className="mt-1.5 text-sm font-medium text-muted">
+            <p className="mt-1.5 text-sm font-semibold text-muted">
               {mustChange
                 ? "Your temporary password served its purpose. Choose a new one, at least eight characters."
-                : "Sign in to begin service."}
+                : "Sign in to start service."}
             </p>
           </div>
 
           {error && (
             <div
               role="alert"
-              className="mb-5 flex items-center gap-2 rounded-xl border border-[#FECACA] bg-[#FEF2F2] px-4 py-3 text-sm font-medium text-[#991B1B]"
+              className="mb-5 flex items-center gap-2 rounded-2xl border border-[#F3C6AE] bg-[#FDEEE4] px-4 py-3 text-sm font-bold text-primary"
             >
               {error}
             </div>
@@ -252,14 +253,14 @@ export default function LoginPage() {
               <button
                 type="submit"
                 disabled={busy}
-                className="flex min-h-[54px] w-full items-center justify-center gap-2.5 rounded-full bg-navy px-4 text-sm font-semibold uppercase tracking-[0.14em] text-ivory transition hover:bg-[#2A241C] disabled:opacity-60"
+                className="flex min-h-[56px] w-full items-center justify-center gap-2.5 rounded-full bg-primary px-4 text-base font-extrabold text-white shadow-[0_14px_28px_-12px_rgb(188_74_31/0.7)] transition hover:brightness-105 active:scale-[0.98] disabled:opacity-60"
               >
                 {busy ? (
-                  "Signing in…"
+                  "Signing in..."
                 ) : (
                   <>
                     Sign in
-                    <ArrowRight className="h-4 w-4 text-gold" aria-hidden="true" />
+                    <ArrowRight className="h-5 w-5" aria-hidden="true" />
                   </>
                 )}
               </button>
@@ -268,7 +269,7 @@ export default function LoginPage() {
                 <button
                   type="button"
                   onClick={() => setForgotOpen(true)}
-                  className="inline-flex min-h-[40px] items-center gap-1.5 text-[13px] font-semibold text-muted underline decoration-gold underline-offset-4 transition hover:text-ink"
+                  className="inline-flex min-h-[40px] items-center gap-1.5 text-[13px] font-bold text-muted underline decoration-primary/60 underline-offset-4 transition hover:text-ink"
                 >
                   <KeyRound className="h-3.5 w-3.5" aria-hidden="true" />
                   Forgot your password?
@@ -321,14 +322,14 @@ export default function LoginPage() {
               <button
                 type="submit"
                 disabled={busy}
-                className="flex min-h-[54px] w-full items-center justify-center gap-2.5 rounded-full bg-navy px-4 text-sm font-semibold uppercase tracking-[0.14em] text-ivory transition hover:bg-[#2A241C] disabled:opacity-60"
+                className="flex min-h-[56px] w-full items-center justify-center gap-2.5 rounded-full bg-primary px-4 text-base font-extrabold text-white shadow-[0_14px_28px_-12px_rgb(188_74_31/0.7)] transition hover:brightness-105 active:scale-[0.98] disabled:opacity-60"
               >
                 {busy ? (
-                  "Saving…"
+                  "Saving..."
                 ) : (
                   <>
-                    Save &amp; continue
-                    <ArrowRight className="h-4 w-4 text-gold" aria-hidden="true" />
+                    Save and continue
+                    <ArrowRight className="h-5 w-5" aria-hidden="true" />
                   </>
                 )}
               </button>
@@ -342,12 +343,12 @@ export default function LoginPage() {
           role="dialog"
           aria-modal="true"
           aria-labelledby="forgot-title"
-          className="fixed inset-0 z-50 flex items-center justify-center bg-navy/60 p-4 backdrop-blur-[2px]"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-navy/70 p-4 backdrop-blur-[2px]"
         >
           <div className="sticker-card pop-in w-full max-w-sm p-6">
             <div className="flex items-start justify-between gap-2">
-              <h2 id="forgot-title" className="font-display flex items-center gap-2 text-xl font-semibold text-ink">
-                <KeyRound className="h-5 w-5 text-gold" aria-hidden="true" />
+              <h2 id="forgot-title" className="font-display flex items-center gap-2 text-xl font-extrabold text-ink">
+                <KeyRound className="h-5 w-5 text-primary" aria-hidden="true" />
                 Locked out?
               </h2>
               <button
@@ -355,7 +356,7 @@ export default function LoginPage() {
                 type="button"
                 aria-label="Close dialog"
                 onClick={() => setForgotOpen(false)}
-                className="flex min-h-[40px] min-w-[40px] items-center justify-center rounded-full border border-border-subtle bg-surface text-muted transition hover:text-ink"
+                className="flex min-h-[40px] min-w-[40px] items-center justify-center rounded-2xl border border-border-subtle bg-surface text-muted transition hover:text-ink"
               >
                 <X className="h-5 w-5" />
               </button>
@@ -368,7 +369,7 @@ export default function LoginPage() {
             <button
               type="button"
               onClick={() => setForgotOpen(false)}
-              className="mt-5 min-h-[48px] w-full rounded-full bg-navy px-4 text-sm font-semibold uppercase tracking-[0.12em] text-ivory transition hover:bg-[#2A241C]"
+              className="mt-5 min-h-[50px] w-full rounded-full bg-primary px-4 text-sm font-extrabold text-white transition hover:brightness-105 active:scale-[0.98]"
             >
               Understood
             </button>

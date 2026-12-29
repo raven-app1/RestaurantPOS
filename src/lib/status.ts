@@ -96,17 +96,17 @@ export const TABLE_STATUS_STYLE: Record<
 > = {
   occupied: {
     label: "Occupied",
-    dotHex: "#2563EB",
-    borderHex: "#2563EB",
-    bgHex: "#EFF6FF",
-    textHex: "#1D4ED8",
+    dotHex: "#C2410C",
+    borderHex: "#C2410C",
+    bgHex: "#FDEBDD",
+    textHex: "#9A3412",
   },
   available: {
     label: "Available",
-    dotHex: "#E5E7EB",
-    borderHex: "#E5E7EB",
-    bgHex: "#FFFFFF",
-    textHex: "#0F172A",
+    dotHex: "#D8C3A5",
+    borderHex: "#D8C3A5",
+    bgHex: "#FFFDF8",
+    textHex: "#2B1A12",
   },
   preparing: {
     label: "Preparing",
